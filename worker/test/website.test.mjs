@@ -174,7 +174,7 @@ test('word page: a Myanmar word, with its direction set', async () => {
   const res = await wordFn.onRequestGet(ctx(`https://site.test/word/my/${encodeURIComponent(term)}`, { lang: 'my', term: encodeURIComponent(term) }));
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.match(html, /<title>ရေ in English: water, zawgyi test \| /);
+  assert.match(html, /<title>ရေ in English: water \| /);
   assert.match(html, /<a class="dict-english-link" href="\/word\/en\/water">water<\/a>/);
   assert.match(html, /<h1 class="dict-word dict-word-lg" lang="my">ရေ<\/h1>/);
   assert.match(html, /class="lang-btn active" data-lang="my" aria-pressed="true"/);

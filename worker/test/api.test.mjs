@@ -86,7 +86,8 @@ test('search is case-insensitive, and the quirks of a query never break it', asy
 test('Myanmar → English search: the exact term first, then terms that start with it, each with its English words', async () => {
   const r = await get(`/api/search?q=${q('ရေ')}&lang=my`);
   assert.equal(r.body.results[0].term, 'ရေ');
-  assert.deepEqual(r.body.results[0].words, ['water', 'zawgyi test']);
+  assert.deepEqual(r.body.results[0].words, ['water']);
+  assert.deepEqual((await get(`/api/search?q=${q('ငါး')}&lang=my`)).body.results[0].words, ['fish', 'five']);
   assert.ok(r.body.results.slice(1).every((x) => x.term.startsWith('ရေ')));
   const prefix = await get(`/api/search?q=${q('သွား')}&lang=my`);
   assert.ok(prefix.body.results.some((x) => x.words.includes('go')), 'သွား finds the term သွားသည် of "go"');
@@ -125,7 +126,7 @@ test('word (Myanmar): the English words a term is a meaning of, each with its ow
   assert.equal(r.body.count, 1);
   const res = r.body.results[0];
   assert.equal(res.term, 'ရေ');
-  assert.deepEqual(res.words, ['water', 'zawgyi test']);
+  assert.deepEqual(res.words, ['water']);
   assert.equal(res.entries[0].word, 'water');
   assert.equal(res.entries[0].segments[0].headline, 'ရေ');
   assert.equal((await get(`/api/word?q=${q('မရှိသောစကားလုံး')}&lang=my`)).body.count, 0);

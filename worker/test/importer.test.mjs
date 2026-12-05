@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildDataset, buildChunks, compareNoCase, PAGE_SIZE, MAX_WORDS_PER_TERM } from '../scripts/lib/importer.mjs';
+import { buildDataset, buildChunks, compareNoCase, repairKinzi, PAGE_SIZE, MAX_WORDS_PER_TERM } from '../scripts/lib/importer.mjs';
 import { createDb, fixtureWords, fixturePhrasebook, fixtureDataset, stubZawgyi } from './helpers/d1.mjs';
 
 const data = fixtureDataset();
@@ -12,7 +12,7 @@ test('entries that cannot be shown are left out, and the report says how many', 
   assert.ok(w.includes('AIDS') && w.includes('aids') && w.includes('go away'));
   assert.equal(data.report.emptyDefinition, 1);
   assert.equal(data.report.fragments, 1);
-  assert.equal(data.words.length, fixtureWords().length - 2);
+  assert.equal(data.words.length, fixtureWords().length - 3);                            // + the Zawgyi-ordered word, below
 });
 
 test('words are sorted the way SQLite sorts NOCASE, with the source id as tie-break', () => {
@@ -24,16 +24,41 @@ test('words are sorted the way SQLite sorts NOCASE, with the source id as tie-br
   assert.equal(data.words[i + 1].word, 'aids');                                        // same word, different case: neighbours
 });
 
-test('Zawgyi texts are converted; a text that cannot be converted is dropped, never shown garbled', () => {
-  assert.equal(data.words.find((w) => w.word === 'zawgyi test').definition, '(n) ရေ။');
+test('repairKinzi puts the kinzi where Unicode wants it, and leaves a sign it cannot place', () => {
+  assert.equal(repairKinzi('သဘောၤ'), 'သင်္ဘော');                       // ship
+  assert.equal(repairKinzi('သချာၤ'), 'သင်္ချာ');                       // mathematics: the base consonant has a medial
+  assert.equal(repairKinzi('အဂါၤ'), 'အင်္ဂါ');                          // Tuesday
+  assert.equal(repairKinzi('အကျႌ'), 'အင်္ကျီ');                         // shirt: the sign carries a vowel
+  assert.equal(repairKinzi('တနၤ'), 'တင်္န');                            // a sign after a plain consonant
+  assert.equal(repairKinzi('(n) သဘောၤ နှင့် သချာၤ'), '(n) သင်္ဘော နှင့် သင်္ချာ');   // several in one text
+  assert.equal(repairKinzi('သင်္ဘော'), 'သင်္ဘော');                      // clean text is untouched
+  assert.equal(repairKinzi('ၤ(n) အထစ်'), 'ၤ(n) အထစ်');                  // nothing to attach to: left, and then rejected as Zawgyi
+});
+
+test('Zawgyi: words are repaired but never converted; the phrasebook is converted; anything still Zawgyi is left out', () => {
+  // a word with a stray kinzi sign is repaired
+  assert.equal(data.words.find((w) => w.word === 'zawgyi test').definition, '(n) သင်္ဘော။');
+  assert.deepEqual(data.terms.find((t) => t.term === 'သင်္ဘော').words, ['ship', 'zawgyi test']);   // joins the term of "ship"
+  // a word whose text is really in Zawgyi order is dropped, not converted (the converter damages Unicode)
+  assert.ok(!data.words.some((w) => w.word === 'broken zawgyi'));
+  assert.equal(data.report.repaired, 1);
+  assert.ok(data.report.zawgyiLeftOut >= 1);
+  // the phrasebook is genuine Zawgyi: converted
   assert.equal(data.categories.find((c) => c.id === 3).myanmar, 'ရေ');
   assert.equal(data.sentences.find((s) => s.id === 4).myanmar, 'ရေ');
-  assert.ok(data.report.converted >= 3);
+  assert.equal(data.report.converted, 2);
 
-  const dropped = buildDataset({ words: fixtureWords(), ...fixturePhrasebook(), isZawgyi: stubZawgyi.isZawgyi, toUnicode: () => '' });
-  assert.ok(!dropped.words.some((w) => w.word === 'zawgyi test'));
-  assert.ok(!dropped.categories.some((c) => c.id === 3));
-  assert.ok(!dropped.sentences.some((s) => s.category_id === 3));
+  // the converter is never called for a word, even when one is available
+  let calls = 0;
+  buildDataset({ words: fixtureWords(), isZawgyi: stubZawgyi.isZawgyi, toUnicode: (t) => { calls++; return stubZawgyi.toUnicode(t); } });
+  assert.equal(calls, 0);
+
+  // a phrasebook text that is still Zawgyi after conversion is left out, never shown garbled; so is its category's sentences
+  const stuck = buildDataset({ words: fixtureWords(), ...fixturePhrasebook(), isZawgyi: stubZawgyi.isZawgyi, toUnicode: () => '' });
+  assert.ok(!stuck.categories.some((c) => c.id === 3));
+  assert.ok(!stuck.sentences.some((s) => s.category_id === 3));
+  const half = buildDataset({ words: [], ...fixturePhrasebook(), isZawgyi: stubZawgyi.isZawgyi, toUnicode: () => 'ေရ' });
+  assert.ok(!half.sentences.some((s) => s.id === 4), 'a conversion that leaves a Zawgyi sign is rejected');
 });
 
 test('a phrasebook sentence needs both languages and a category that exists', () => {
@@ -43,7 +68,8 @@ test('a phrasebook sentence needs both languages and a category that exists', ()
 
 test('Myanmar terms: found by a piece of a definition, main meaning first, then shortest English word, capped', () => {
   const water = data.terms.find((t) => t.term === 'ရေ');
-  assert.deepEqual(water.words, ['water', 'zawgyi test']);                              // a gloss shared by two words, shortest first
+  assert.deepEqual(water.words, ['water']);
+  assert.deepEqual(data.terms.find((t) => t.term === 'ငါး').words, ['fish', 'five']);         // a gloss shared by two words: same length, so alphabetical
   const many = Array.from({ length: 100 }, (_, i) => ({ docid: i + 1, word: `w${String(i).padStart(3, '0')}`, definition: '(n) ဘုံ။' }));
   const capped = buildDataset({ words: many });
   assert.equal(capped.terms[0].words.length, MAX_WORDS_PER_TERM);

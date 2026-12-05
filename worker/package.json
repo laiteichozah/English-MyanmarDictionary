@@ -18,6 +18,7 @@
     "db:load:remote": "node scripts/load-chunks.mjs --target remote --max-writes 90000"
   },
   "devDependencies": {
+    "rabbit-node": "^1.0.4",
     "wrangler": "^4.161.0"
   }
 }

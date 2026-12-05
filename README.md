@@ -63,10 +63,19 @@ app, "Help translate", credits. Suggestions and feedback are stored in D1 (see [
 and nothing here tries to. 7,300 entries have an empty definition (their content was probably in the encrypted part) and are left
 out, as are two fragments (`_natured`). The importer reports every count.
 
-**Zawgyi.** About 470 texts (all category names, 409 phrasebook sentences, 42 definitions) are in the old Zawgyi encoding, which
-shows as garbage on current phones. The importer converts them to Unicode with `myanmar-tools` (detects) and `rabbit-node`
-(converts), both dev dependencies: `npm install --save-dev myanmar-tools rabbit-node`. Without them the importer stops (or, with
-`--allow-missing-zawgyi-tools`, leaves those texts out; a phrasebook with no category names is then empty).
+**Zawgyi.** About 440 texts are in the old Zawgyi encoding, which shows as garbage on current phones. Two different cases:
+
+- The **phrasebook** (23 category names, 690 sentences) is genuine Zawgyi. The importer converts it with `rabbit-node` (a dev
+  dependency) and reads the result back: a text that still has a Zawgyi sign afterwards is left out, never shown garbled.
+- The **word table** is Unicode with 40 stray signs: `ၤ ႋ ႌ ႍ` are the Zawgyi way of writing the *kinzi*, so `သဘောၤ` should be
+  `သင်္ဘော` (ship), `သချာၤ` → `သင်္ချာ` (mathematics), `အကျႌ` → `အင်္ကျီ` (shirt). `repairKinzi()` writes the kinzi where Unicode wants it. The
+  word table is **never** passed through the converter, because `rabbit-node` damages Unicode text (`စိတ်` becomes `စိတျ`); two entries
+  whose text is really Zawgyi are left out.
+
+Detection is deliberately conservative (a Zawgyi-only letter, or the vowel sign E before its consonant at the start of a word),
+because converting text that is not Zawgyi is destructive. Google's `myanmar-tools` would be the usual detector, but its npm package
+(1.2.0) is published without its build and cannot load. The importer needs `rabbit-node` (`npm install` brings it); without it, it
+stops, or with `--allow-missing-zawgyi-tools` leaves those texts out.
 
 **How a definition is read** (`src/definition.mjs`). A word's whole entry is one text: `(n) ရေ။(ပင်လယ်၊မြစ်)ရေပြင်။ရေထု။ (v) အပင်ရေလောင်း`.
 It is split at the tags into one meaning per part of speech: noun, verb, adjective … ; forms of a word (`v[pp]` past participle,
@@ -95,16 +104,18 @@ The live site was first deployed with a 184-word sample. The new Worker and webs
 
 ```bash
 cd worker
-npm install --save-dev myanmar-tools rabbit-node       # once, for the Zawgyi texts
+npm install                                            # (rabbit-node converts the phrasebook's Zawgyi texts)
 npm run import                                         # source database → data/build/*.sql (about 15 MB) and manifest.json
 npx wrangler d1 migrations apply myandict --remote     # creates the dict_* tables next to the old ones (0003); the live site is unaffected
 npm run db:load:remote                                 # loads up to 90,000 row writes, then stops
 npm run db:load:remote                                 # … run it again after 00:00 UTC, until it says "All chunks are loaded"
 ```
 
-Then, **once everything is loaded**, switch over: `npm run deploy` (the new Worker), and from the project root
-`npx --prefix worker wrangler pages deploy` (the new website); and remove the old tables with a new migration `0004` that
-drops the tables of `0001` (`languages … entries_fts`). Until the deploy the old site keeps answering from the old tables.
+Then, **once everything is loaded**, switch over, in this order: (1) `npm run deploy` in `worker/` (the new Worker); (2) delete the
+old Pages project and create it again from the GitHub repository ([Deployment](#deployment), step 5): its first build publishes the
+new website; (3) remove the old tables with a new migration `0004` that drops the tables of `0001` (`languages … entries_fts`).
+Until step 1 the old site keeps answering from the old tables. Between steps 1 and 2 the old website cannot read the new Worker's
+answers: do them within a few minutes of each other.
 
 `npm run db:load:local` loads the same chunks into the local development database.
 
@@ -117,7 +128,7 @@ cd worker
 npm install
 cp .dev.vars.example .dev.vars        # Cloudflare's always-passing Turnstile test keys
 npm run db:migrate:local              # the tables, in a local D1
-npm run import && npm run db:load:local   # the data (needs the source database and the Zawgyi packages)
+npm run import && npm run db:load:local   # the data (needs the source database)
 npm run dev                           # the API at http://localhost:8787
 ```
 
@@ -163,8 +174,25 @@ than one Cloudflare account, set `CLOUDFLARE_ACCOUNT_ID=32f324d2be7cb653172aa757
    hostname of the site. Set the secret **with the value on its own line**: `npx wrangler secret put TURNSTILE_SECRET`, and paste
    the key when asked (not after the name). Put the public site key in `worker/wrangler.toml` as `[vars] TURNSTILE_SITE_KEY`, and
    deploy the Worker again. If a Turnstile widget shows error 110200, the widget's *Hostnames* list lacks the site's hostname.
-5. **Website.** From the project root: `npx --prefix worker wrangler pages deploy` (the root `wrangler.toml` holds the output
-   directory and `API_BASE`). First time: `npx --prefix worker wrangler pages project create myandict --production-branch main`.
+5. **Website: hosted from this GitHub repo.** The website is a Cloudflare Pages project connected to the repository: every push to
+   `main` publishes it (and every other branch gets a preview address). Connect it once in the Cloudflare dashboard, *Workers & Pages →
+   Create → Pages → Connect to Git*, choose this repository, and set:
+
+   | Setting | Value |
+   |---|---|
+   | Project name | `myandict` (must match `name` in the root `wrangler.toml`) |
+   | Production branch | `main` |
+   | Framework preset | None |
+   | Build command | *(empty)* |
+   | Build output directory | `dictionary` |
+   | Root directory | *(empty: the repository root, where `functions/` and `wrangler.toml` are)* |
+
+   The root `wrangler.toml` then supplies the output directory and `API_BASE`, so nothing else is set in the dashboard. A project
+   cannot be switched between *direct upload* and *Git*: the first version of this site was uploaded directly
+   (`wrangler pages deploy`), so that project is deleted and recreated from Git. **Order matters**: connect the repository only after the
+   data is loaded and the new Worker is deployed, because the first Git build publishes whatever is on `main` (see
+   [Moving to the real data](#moving-to-the-real-data)). After that, do not run `wrangler pages deploy` by hand: push instead.
+   The API Worker is still deployed with `npm run deploy` in `worker/` (GitHub cannot host a Worker).
 6. **Point the browser at the API.** The same Worker address is in `dictionary/config.js`; keep it and `API_BASE` equal.
 7. **Domain.** With your own domain, add it to the Pages project and to the Turnstile widget's hostnames, change the `Sitemap:` line
    of `dictionary/robots.txt`, and in Google Search Console add the site, submit `sitemap.xml` and request indexing.
@@ -217,11 +245,11 @@ visitor (counted under a salted hash of the IP address).
 cd worker && npm test
 ```
 
-67 tests, no network and no source database: a small fixture goes through the real importer into an in-memory SQLite loaded
+68 tests, no network and no source database: a small fixture goes through the real importer into an in-memory SQLite loaded
 with the real migrations, and the real Worker and Pages Functions run against it.
 
 - `definition.test.mjs` — reading tags, forms, labels, headlines and Myanmar terms
-- `importer.test.mjs` — what is left out, sorting, Zawgyi conversion, term ranking, guides, statistics, chunk size and write counts
+- `importer.test.mjs` — what is left out, sorting, the kinzi repair and Zawgyi policy, term ranking, guides, statistics, chunk size and write counts
 - `api.test.mjs` — every endpoint, search in both directions, odd input, rate limiting, and that **no hot query scans a table**
 - `lib.test.mjs` — normalisation, edit distance on Burmese, daily word, validation
 - `website.test.mjs` — pages and links, shared navigation, ids and CSS classes the scripts use, the word page (title, canonical, 301,

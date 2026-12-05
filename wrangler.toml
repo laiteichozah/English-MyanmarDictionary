@@ -1,5 +1,7 @@
-# The website: a Cloudflare Pages project (static files in dictionary/, Pages Functions in functions/).
-# Deploy from THIS directory:  npx --prefix worker wrangler pages deploy      (the API Worker is deployed from worker/)
+# The website: a Cloudflare Pages project connected to the GitHub repository. A push to `main` publishes it (see ../README.md,
+# Deployment, step 5, for the dashboard settings: no build command, output directory `dictionary`, root directory empty).
+# This file is what Pages reads for the output directory and for API_BASE, so keep `name` equal to the Pages project's name.
+# For a manual one-off deploy of a project that is NOT connected to Git:  npx --prefix worker wrangler pages deploy
 # A Pages config cannot name the account; if the login can see several, set CLOUDFLARE_ACCOUNT_ID (32f324d2be7cb653172aa757d67197eb).
 name = "myandict"
 pages_build_output_dir = "./dictionary"

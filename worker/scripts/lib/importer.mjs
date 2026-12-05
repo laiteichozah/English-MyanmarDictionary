@@ -29,6 +29,26 @@ export const compareBinary = (a, b) => Buffer.compare(Buffer.from(a, 'utf8'), Bu
 
 const cleanText = (value) => normalizeText(value);
 
+// Zawgyi writes the kinzi (the "င်္" above a letter, as in သင်္ဘော "ship") as one sign placed AFTER the syllable: ၤ (U+1064), or
+// with a vowel: ႋ = +ိ, ႌ = +ီ, ႍ = +ံ. The source dictionary's word table is Unicode apart from these stray signs ("သဘောၤ").
+// Unicode puts the kinzi BEFORE the syllable's base consonant: find that consonant (walking back over its medials and vowel signs)
+// and write the kinzi there. A sign with no consonant to attach to is left as it is, and the text is then rejected as Zawgyi.
+const KINZI = 'င်္';
+const KINZI_SIGNS = { 'ၤ': '', 'ႋ': 'ိ', 'ႌ': 'ီ', 'ႍ': 'ံ' };
+export function repairKinzi(text) {
+  let out = String(text);
+  for (let guard = 0; guard < 50; guard++) {
+    const m = /[ၤႋ-ႍ]/.exec(out);
+    if (!m) break;
+    let j = m.index;
+    while (j > 0 && /[ါ-ှ]/.test(out[j - 1])) j--;
+    if (j === 0 || !/[က-အ]/.test(out[j - 1])) break;
+    const base = j - 1;
+    out = out.slice(0, base) + KINZI + out.slice(base, m.index) + KINZI_SIGNS[m[0]] + out.slice(m.index + 1);
+  }
+  return out;
+}
+
 /** Words that must never be "the word of the day": the labels the dictionary itself puts on them, and a short list of words. */
 const BAD_LABELS = /^(derog|vulg|vulgar|offens|offensive|taboo|slang|sl|rude)/;
 const BAD_WORDS = new Set(['fuck', 'fucking', 'shit', 'bitch', 'bastard', 'cunt', 'dick', 'cock', 'pussy', 'whore', 'slut', 'nigger', 'nigga', 'rape', 'rapist', 'sex', 'porn', 'pornography', 'masturbate', 'masturbation', 'penis', 'vagina', 'breast', 'nipple', 'anus', 'orgasm', 'prostitute', 'prostitution', 'erotic', 'genital', 'genitals', 'condom', 'kill', 'murder', 'suicide', 'corpse', 'drug', 'cocaine', 'heroin', 'terrorist', 'terrorism']);
@@ -42,19 +62,33 @@ const BAD_WORDS = new Set(['fuck', 'fucking', 'shit', 'bitch', 'bastard', 'cunt'
  * @param {(text:string)=>string} [input.toUnicode]   Zawgyi -> Unicode
  */
 export function buildDataset({ words: source, categories = [], sentences = [], isZawgyi = () => false, toUnicode = (s) => s }) {
-  const report = { sourceRows: source.length, emptyDefinition: 0, fragments: 0, converted: 0, skippedNoLetters: 0 };
-  const fix = (text) => {
-    let t = String(text == null ? '' : text);
-    if (isZawgyi(t)) { t = toUnicode(t); report.converted++; }
-    return cleanText(t);
+  const report = { sourceRows: source.length, emptyDefinition: 0, fragments: 0, converted: 0, repaired: 0, zawgyiLeftOut: 0, skippedNoLetters: 0 };
+  // The word table is Unicode with stray kinzi signs: those are repaired, and the text is NEVER passed through the Zawgyi converter
+  // (which damages Unicode: "စိတ်" becomes "စိတျ"). The phrasebook is genuine Zawgyi: converted, then repaired. Either way, a text
+  // that still has a Zawgyi sign afterwards is left out rather than shown garbled.
+  const fixWord = (text) => {
+    const t = String(text == null ? '' : text);
+    if (!isZawgyi(t)) return cleanText(t);
+    const repaired = repairKinzi(t);
+    if (isZawgyi(repaired)) { report.zawgyiLeftOut++; return ''; }
+    report.repaired++;
+    return cleanText(repaired);
+  };
+  const fixPhrase = (text) => {
+    const t = String(text == null ? '' : text);
+    if (!isZawgyi(t)) return cleanText(t);
+    const converted = repairKinzi(toUnicode(t));
+    if (!converted || isZawgyi(converted)) { report.zawgyiLeftOut++; return ''; }
+    report.converted++;
+    return cleanText(converted);
   };
 
   // ── words ──
   const words = [];
   for (const row of source) {
     const word = cleanText(row.word);
-    const definition = fix(row.definition);
-    if (!definition) { report.emptyDefinition++; continue; }
+    const definition = fixWord(row.definition);
+    if (!definition) { if (!cleanText(row.definition)) report.emptyDefinition++; continue; }      // (a Zawgyi text left out is counted in zawgyiLeftOut)
     if (!word || word.startsWith('_')) { report.fragments++; continue; }
     if (!/[\p{L}\p{N}]/u.test(word)) { report.skippedNoLetters++; continue; }
     const phonetic = cleanText(row.phonetic || '');
@@ -131,9 +165,9 @@ export function buildDataset({ words: source, categories = [], sentences = [], i
 
   // ── the phrasebook ──
   // A sentence (or category) without both languages is of no use, and a sentence needs its category.
-  const cats = categories.map((c) => ({ id: c.id, english: cleanText(c.english), myanmar: fix(c.myanmar) })).filter((c) => c.english && c.myanmar);
+  const cats = categories.map((c) => ({ id: c.id, english: cleanText(c.english), myanmar: fixPhrase(c.myanmar) })).filter((c) => c.english && c.myanmar);
   const known = new Set(cats.map((c) => c.id));
-  const sents = sentences.map((s) => ({ id: s.id, category_id: s.category_id, english: cleanText(s.english), myanmar: fix(s.myanmar) }))
+  const sents = sentences.map((s) => ({ id: s.id, category_id: s.category_id, english: cleanText(s.english), myanmar: fixPhrase(s.myanmar) }))
     .filter((s) => s.english && s.myanmar && known.has(s.category_id));
   report.phrasebookDropped = categories.length - cats.length + sentences.length - sents.length;
   meta.phrasebook_categories = cats.length;

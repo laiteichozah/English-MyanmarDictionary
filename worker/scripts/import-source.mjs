@@ -3,9 +3,8 @@
 //   node scripts/import-source.mjs [--source migrations/myandict.sqlite] [--out data/build] [--allow-missing-zawgyi-tools]
 //
 // The source file is only ever opened read-only. Its "myandict_detail" table is encrypted by the application it came from and is
-// not read. About 470 texts are in the old Zawgyi encoding; converting them needs the two packages in devDependencies
-// (myanmar-tools detects Zawgyi, rabbit-node converts it). Without them the importer stops, unless you accept leaving those
-// texts out with --allow-missing-zawgyi-tools.
+// not read. About 470 texts are in the old Zawgyi encoding; converting them needs rabbit-node (a devDependency). Without it the
+// importer stops, unless you accept leaving those texts out with --allow-missing-zawgyi-tools.
 //
 // Output (data/build/, ignored by git): NNN-table-NNN.sql chunks and manifest.json. Load them with scripts/load-chunks.mjs.
 
@@ -24,33 +23,40 @@ const outDir = path.resolve(root, arg('--out', 'data/build'));
 
 const MYANMAR = /[က-႟]/;
 
+// A text is Zawgyi only if it has a sign that cannot occur in Unicode Myanmar: a letter from the Zawgyi-only range (U+1060–U+1097,
+// U+1033/U+1034), or the vowel sign E written BEFORE its consonant at the start of a word. This is deliberately conservative:
+// rabbit-node turns Unicode text into garbage ("စိတ်" becomes "စိတျ"), so it must only ever be given text that is certainly
+// Zawgyi. A text without these signs is identical in both encodings, so nothing is lost by leaving it alone.
+// (Google's myanmar-tools would be the detector of choice, but its npm package 1.2.0 is published without its build and cannot load.)
+export const zawgyiSigns = (t) => /[ဳဴၠ-႗]/.test(t) || /(^|[s၊။(),.;:/-])ေ[က-အ]/.test(t);
+
 function zawgyiTools() {
   try {
     const require = createRequire(import.meta.url);
-    const detector = new (require('myanmar-tools').ZawgyiDetector)();
-    const rabbit = require('rabbit-node');
-    const zg2uni = rabbit.zg2uni || (rabbit.default && rabbit.default.zg2uni);
-    if (typeof detector.getZawgyiProbability !== 'function' || typeof zg2uni !== 'function') throw new Error('the packages do not have the expected functions');
-    return { ok: true, isZawgyi: (t) => MYANMAR.test(t) && detector.getZawgyiProbability(t) > 0.95, toUnicode: (t) => zg2uni(t) };
+    const { zg2uni } = require('rabbit-node');
+    if (typeof zg2uni !== 'function') throw new Error('rabbit-node has no zg2uni function');
+    return {
+      ok: true,
+      isZawgyi: (t) => zawgyiSigns(t),
+      toUnicode: (t) => zg2uni(t),
+    };
   } catch (error) {
     return { ok: false, error };
   }
 }
-
-// Used only when the packages are missing and the caller accepted it: the signs that cannot be Unicode (letters from the
-// Zawgyi-only range, or the vowel sign E written before its consonant at the start of a word).
-const zawgyiSigns = (t) => /[ၠ-႗]/.test(t) || /(^|[\s၊။(),.;:/-])ေ[က-အ]/.test(t);
 
 if (!fs.existsSync(source)) { console.error(`Source database not found: ${source}`); process.exit(1); }
 
 let tools = zawgyiTools();
 if (!tools.ok) {
   if (!flag('--allow-missing-zawgyi-tools')) {
-    console.error(`The Zawgyi packages are not installed (${tools.error.message}).\nRun:  npm install --save-dev myanmar-tools rabbit-node\nor accept leaving the Zawgyi texts out with --allow-missing-zawgyi-tools.`);
+    console.error(`The Zawgyi converter is not available (${tools.error.message}).
+Run:  npm install --save-dev rabbit-node
+or accept leaving the Zawgyi texts out with --allow-missing-zawgyi-tools.`);
     process.exit(1);
   }
-  console.warn('! Zawgyi packages missing: texts that look like Zawgyi are LEFT OUT.');
-  tools = { isZawgyi: zawgyiSigns, toUnicode: () => '' };
+  console.warn('! Zawgyi converter missing: texts that look like Zawgyi are LEFT OUT.');
+  tools = { ok: false, isZawgyi: zawgyiSigns, toUnicode: () => '' };
 }
 
 const db = new DatabaseSync(source, { readOnly: true });
@@ -74,7 +80,7 @@ fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify({
 const r = dataset.report;
 console.log(`source: ${r.sourceRows} entries -> ${dataset.words.length} words kept`);
 console.log(`  left out: ${r.emptyDefinition} without a definition, ${r.fragments} fragments ("_natured"), ${r.skippedNoLetters} with no letters`);
-console.log(`  Zawgyi texts converted: ${r.converted}${tools.ok === false ? '' : ''}; phrasebook rows dropped: ${r.phrasebookDropped}`);
+console.log(`  Zawgyi: ${r.converted} phrasebook texts converted, ${r.repaired} word definitions repaired (stray kinzi signs), ${r.zawgyiLeftOut} left out; phrasebook rows dropped: ${r.phrasebookDropped}`);
 console.log(`  Myanmar terms: ${dataset.terms.length}; A–Z pages: ${dataset.meta.guide_pages_en} English + ${dataset.meta.guide_pages_my} Myanmar; word of the day list: ${dataset.wotd.length}`);
 console.log(`  phrasebook: ${dataset.categories.length} categories, ${dataset.sentences.length} sentences`);
 console.log(`chunks: ${chunks.length} files in ${path.relative(process.cwd(), outDir) || '.'}`);
