@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Set this to your real domain before launch (the sitemap index is served by functions/sitemap.xml.js):
+# Sitemap: https://your-domain.example/sitemap.xml

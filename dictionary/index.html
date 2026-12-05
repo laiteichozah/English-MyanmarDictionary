@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-color-theme="midnight">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="English ⇄ Myanmar Dictionary — find the Myanmar word for an English word, and the English meaning of a Myanmar word">
+  <meta name="theme-color" content="#f4f4fa">
+  <title>English ⇄ Myanmar Dictionary</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon_light.svg" id="favicon-svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/config.js"></script>
+  <!-- Applies the saved look before the first paint (chrome.js wires the buttons afterwards) -->
+  <script>
+    (function(){
+      var root = document.documentElement;
+      var store = { get: function(k){ try { return localStorage.getItem(k); } catch (e) { return null; } } };
+      var t = store.get('myan_dict_theme');
+      var dark = t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) root.setAttribute('data-theme', 'dark');
+
+      var VALID_COLOR_THEMES = ['midnight','abyss','slate','forest','paper','arctic'];
+      var ct = store.get('myan_dict_color_theme');
+      if (VALID_COLOR_THEMES.indexOf(ct) === -1) ct = 'midnight';
+      root.setAttribute('data-color-theme', ct);
+
+      var metaEl = document.querySelector('meta[name="theme-color"]');
+      if (metaEl) metaEl.content = getComputedStyle(root).getPropertyValue('--bg').trim() || metaEl.content;
+
+      var fSvg = document.getElementById('favicon-svg');
+      if (fSvg) fSvg.href = '/favicon_' + (dark ? 'dark' : 'light') + '.svg';
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ── Top Navigation ── -->
+  <nav class="topnav" role="navigation" aria-label="Main">
+    <div class="container topnav-inner">
+      <a href="/" class="topnav-brand">
+        <span class="topnav-logo"><img id="nav-logo-img" src="/favicon_light.svg" alt="" width="38" height="38"></span>
+        <span class="topnav-name">MyanDict</span>
+      </a>
+
+      <div class="topnav-actions">
+        <div class="topnav-links">
+          <a href="/" class="topnav-link active">Home</a>
+          <a href="/about.html" class="topnav-link">About</a>
+          <a href="/feedback.html" class="topnav-link">Feedback</a>
+        </div>
+
+        <!-- Dark / light -->
+        <button id="theme-toggle" class="theme-toggle" data-theme-toggle role="switch" aria-checked="false" aria-label="Dark mode" title="Toggle dark/light mode">
+          <svg class="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <!-- Appearance: dark mode + the six colour themes -->
+        <div class="theme-picker">
+          <button type="button" id="theme-picker-btn" class="theme-toggle" aria-label="Appearance" aria-haspopup="true" aria-expanded="false" aria-controls="theme-picker-panel" title="Appearance">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          </button>
+          <div id="theme-picker-panel" class="theme-picker-panel hidden" role="group" aria-label="Appearance">
+            <p class="theme-picker-title">Appearance</p>
+            <button type="button" class="theme-mode-row" data-theme-toggle role="switch" aria-checked="false">
+              <span>Dark mode</span><span class="theme-switch" aria-hidden="true"></span>
+            </button>
+            <p class="theme-picker-title">Colour theme</p>
+            <div role="radiogroup" aria-label="Colour theme">
+              <button type="button" class="theme-swatch-btn" data-color-theme="midnight" role="radio" aria-checked="false">
+                <span class="theme-swatch-dot theme-swatch-dot--midnight"></span>Midnight
+                <svg class="theme-swatch-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="theme-swatch-btn" data-color-theme="abyss" role="radio" aria-checked="false">
+                <span class="theme-swatch-dot theme-swatch-dot--abyss"></span>Abyss
+                <svg class="theme-swatch-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="theme-swatch-btn" data-color-theme="slate" role="radio" aria-checked="false">
+                <span class="theme-swatch-dot theme-swatch-dot--slate"></span>Slate
+                <svg class="theme-swatch-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="theme-swatch-btn" data-color-theme="forest" role="radio" aria-checked="false">
+                <span class="theme-swatch-dot theme-swatch-dot--forest"></span>Forest
+                <svg class="theme-swatch-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="theme-swatch-btn" data-color-theme="paper" role="radio" aria-checked="false">
+                <span class="theme-swatch-dot theme-swatch-dot--paper"></span>Paper
+                <svg class="theme-swatch-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button type="button" class="theme-swatch-btn" data-color-theme="arctic" role="radio" aria-checked="false">
+                <span class="theme-swatch-dot theme-swatch-dot--arctic"></span>Arctic
+                <svg class="theme-swatch-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="offline-badge" class="offline-badge hidden" role="status" aria-live="polite">
+          <span class="offline-dot"></span>Offline
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Hero / Search Header ── -->
+  <header class="search-header">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge" aria-label="Free online dictionary">
+          <span class="hero-badge-dot" aria-hidden="true"></span>
+          Free online dictionary
+        </div>
+        <h1 class="hero-title" id="lang-indicator">
+          <span class="hero-title-text" id="lang-label">English — Myanmar</span>
+          <span class="hero-subtitle">Dictionary</span>
+        </h1>
+        <p class="hero-desc">Discover translations, definitions &amp; example sentences — from English to Myanmar and back.</p>
+      </div>
+
+      <form id="search-form" class="search-form" role="search" autocomplete="off">
+        <div class="search-bar-wrap">
+          <div class="search-bar">
+            <div class="search-icon-wrap">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <input
+              id="search-input"
+              type="search"
+              class="search-input"
+              placeholder="Search an English word…"
+              aria-label="Search for an English word"
+              aria-autocomplete="list"
+              aria-controls="suggestions-list"
+              spellcheck="false"
+              autofocus
+            >
+            <button type="button" id="search-clear-btn" class="search-clear-btn hidden" aria-label="Clear search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+            <button type="submit" class="search-btn" aria-label="Search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+          <!-- Autocomplete Dropdown -->
+          <ul id="suggestions-list" class="suggestions-list hidden" role="listbox"></ul>
+        </div>
+        <div class="search-meta-row">
+          <div class="lang-toggle" role="radiogroup" aria-label="Search direction">
+            <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">
+              English → Myanmar
+            </button>
+            <button type="button" class="lang-btn" data-lang="my" aria-pressed="false">
+              Myanmar → English
+            </button>
+          </div>
+          <span class="kbd-hint" title="Press / to focus search"><kbd>/</kbd> to search</span>
+        </div>
+      </form>
+    </div>
+  </header>
+
+  <!-- ── Main Content ── -->
+  <main class="main">
+    <div class="container">
+
+      <div id="status-message" class="alert hidden"></div>
+      <div id="results-count" class="results-meta hidden"></div>
+      <div id="results-container" class="results-area"></div>
+
+      <!-- Alphabet Browser -->
+      <section id="alphabet-browser" class="alphabet-section">
+        <h3 class="section-label">Browse by Letter</h3>
+        <p class="browse-all-link">Browse every word as a list: <a href="/browse/en">English A–Z</a> · <a href="/browse/my">Myanmar A–Z</a></p>
+        <div class="alphabet-bar" id="alphabet-bar" role="navigation" aria-label="Browse alphabetically"></div>
+        <div id="browse-results" class="browse-results hidden"></div>
+      </section>
+
+      <!-- Recent Searches -->
+      <section id="recent-section" class="recent-section hidden" aria-label="Recent searches">
+        <h3 class="recent-title">Recent Searches</h3>
+        <ul id="recent-list" class="recent-list"></ul>
+      </section>
+
+      <!-- Explore more -->
+      <section id="promo-section" class="promo-section" aria-label="Word lists">
+        <h3 class="section-label">Explore More</h3>
+        <div class="promo-grid">
+          <a class="promo-card" href="/browse/en">
+            <div class="promo-card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <div class="promo-card-body">
+              <h4 class="promo-card-title">English words, A–Z</h4>
+              <p class="promo-card-desc">Every English word in the dictionary, in alphabetical order, with its Myanmar translation one tap away.</p>
+              <span class="promo-card-cta">
+                Open the list
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </span>
+            </div>
+          </a>
+          <a class="promo-card" href="/browse/my">
+            <div class="promo-card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <div class="promo-card-body">
+              <h4 class="promo-card-title">Myanmar words, A–Z</h4>
+              <p class="promo-card-desc">Every Myanmar word in the dictionary, in alphabetical order, with its English meaning one tap away.</p>
+              <span class="promo-card-cta">
+                Open the list
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ── Back to Top ── -->
+  <a href="#" class="back-to-top" aria-label="Back to top" title="Back to top">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>
+  </a>
+
+  <!-- ── Footer ── -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-inner">
+
+        <!-- Brand -->
+        <div class="footer-brand-col">
+          <div class="footer-logo" aria-label="MyanDict">
+            <img id="footer-logo-img" class="footer-logo-img" src="/favicon_light.svg" alt="" width="30" height="30">
+            <span>MyanDict</span>
+          </div>
+          <p class="footer-tagline">
+            Find the Myanmar word for an English word, and the English meaning of a Myanmar word.<br>
+            A free English&ndash;Myanmar dictionary for learners, speakers and translators.
+          </p>
+          <a href="/feedback.html" class="footer-feedback-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            Send feedback
+          </a>
+        </div>
+
+        <!-- Link groups -->
+        <div class="footer-links-grid">
+          <div class="footer-link-group">
+            <p class="footer-group-title">Navigation</p>
+            <ul>
+              <li><a href="/">Home</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/browse/en">Browse English words</a></li>
+              <li><a href="/browse/my">Browse Myanmar words</a></li>
+              <li><a href="#" id="footer-suggest-link">Suggest a Word</a></li>
+            </ul>
+          </div>
+          <div class="footer-link-group">
+            <p class="footer-group-title">Legal</p>
+            <ul>
+              <li><a href="/privacy.html">Privacy Policy</a></li>
+              <li><a href="/terms.html">Terms of Use</a></li>
+              <li><a href="/links-disclaimer.html">External Links Disclaimer</a></li>
+            </ul>
+          </div>
+          <div class="footer-link-group">
+            <p class="footer-group-title">Support</p>
+            <ul>
+              <li><a href="/feedback.html">Feedback</a></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+      <div class="footer-divider"></div>
+      <div class="footer-bottom">
+        <p class="footer-copy">
+          <span class="desktop-copy">&copy; 2026 MyanDict. All rights reserved.</span>
+          <span class="mobile-copy">&copy; 2026 MyanDict.</span>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── Phone navigation: a floating glass pill ── -->
+  <nav class="bottomnav" aria-label="Primary">
+    <a href="/" class="bottomnav-link" aria-current="page">
+      <span class="bottomnav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></span><span class="bottomnav-label">Home</span>
+    </a>
+    <a href="/#alphabet-browser" class="bottomnav-link">
+      <span class="bottomnav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></span><span class="bottomnav-label">Browse</span>
+    </a>
+    <a href="/about.html" class="bottomnav-link">
+      <span class="bottomnav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></span><span class="bottomnav-label">About</span>
+    </a>
+    <a href="/feedback.html" class="bottomnav-link">
+      <span class="bottomnav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></span><span class="bottomnav-label">Feedback</span>
+    </a>
+    <button type="button" id="bottomnav-look" class="bottomnav-link" aria-haspopup="true" aria-expanded="false" aria-controls="theme-picker-panel">
+      <span class="bottomnav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4c2.8 0 5-2.2 5-5 0-4.4-4-8-9-8zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></span><span class="bottomnav-label">Theme</span>
+    </button>
+  </nav>
+
+  <!-- ── Cookie / local-storage notice ── -->
+  <div id="cookie-banner" class="cookie-banner hidden">
+    <div class="cookie-inner">
+      <div class="cookie-text">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><circle cx="12" cy="8" r="0.5" fill="currentColor"/></svg>
+        <p>MyanDict stores your recent searches and your look on this device, and keeps recent results for offline use. There are no ads and no tracking &mdash; see the <a href="/privacy.html">Privacy Policy</a>.</p>
+      </div>
+      <button id="cookie-accept" class="cookie-accept">Got it</button>
+    </div>
+  </div>
+
+  <!-- ── Suggest Improvement Modal ── -->
+  <div id="suggest-modal" class="suggest-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="suggest-modal-title">
+    <div class="suggest-modal">
+      <div class="suggest-modal-header">
+        <h3 id="suggest-modal-title">Suggest improvement</h3>
+        <button type="button" id="suggest-close" class="suggest-modal-close" aria-label="Close suggestion form">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="suggest-modal-body">
+        <div id="suggest-error" class="suggest-error hidden"></div>
+        <div id="suggest-success" class="suggest-success hidden"></div>
+
+        <div class="suggest-field-row">
+          <div class="suggest-field">
+            <label for="suggest-source-word">Word</label>
+            <input id="suggest-source-word" type="text" readonly>
+          </div>
+          <div class="suggest-field">
+            <label for="suggest-language">Direction</label>
+            <input id="suggest-language" type="text" readonly>
+          </div>
+        </div>
+
+        <div class="suggest-field">
+          <label for="suggest-translation">Current translation</label>
+          <input id="suggest-translation" type="text" readonly>
+        </div>
+
+        <div class="suggest-field">
+          <label for="suggest-definition">Suggested meaning or translation <span class="field-required">*</span></label>
+          <textarea id="suggest-definition" placeholder="Write the corrected or improved meaning, or the Myanmar word..." required></textarea>
+        </div>
+
+        <div class="suggest-field">
+          <label for="suggest-example">Suggested example sentence</label>
+          <textarea id="suggest-example" placeholder="Optional example usage"></textarea>
+        </div>
+
+        <div class="suggest-field">
+          <label for="suggest-notes">Additional notes</label>
+          <textarea id="suggest-notes" placeholder="Any context, grammar notes, or extra details"></textarea>
+        </div>
+
+        <div class="suggest-field-row">
+          <div class="suggest-field">
+            <label for="suggest-name">Your name (optional)</label>
+            <input id="suggest-name" type="text" placeholder="e.g. Aung">
+          </div>
+          <div class="suggest-field">
+            <label for="suggest-email">Email (optional)</label>
+            <input id="suggest-email" type="email" placeholder="name@example.com">
+          </div>
+        </div>
+
+        <div class="suggest-field">
+          <label>Verification <span class="field-required">*</span></label>
+          <div id="suggest-turnstile" class="suggest-turnstile-wrap"></div>
+        </div>
+      </div>
+      <div class="suggest-modal-footer">
+        <button type="button" id="suggest-cancel" class="detail-back-btn">Cancel</button>
+        <button type="button" id="suggest-submit" class="contribute-link contribute-link-primary">Submit suggestion</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script src="/chrome.js"></script>
+  <script src="/script.js"></script>
+</body>
+</html>

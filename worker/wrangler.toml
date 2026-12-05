@@ -1,0 +1,28 @@
+name = "myandict-api"
+main = "src/worker.js"
+compatibility_date = "2024-12-01"
+
+# The API is public and read-mostly. Give it its own hostname once the domain is known, for example:
+#   routes = [{ pattern = "api.example.com/*", zone_name = "example.com" }]
+# (Create a proxied DNS record for "api" first.) Until then it answers on myandict-api.<account>.workers.dev.
+# KEEP workers_dev = true: the website's Pages Functions (../functions) call the Worker at that address, because a Worker
+# of the same zone cannot be fetched by its own hostname from a Pages Function (Cloudflare error 1042).
+workers_dev = true
+
+# Variables set in the Cloudflare dashboard (TURNSTILE_SITE_KEY ...) survive a deploy.
+keep_vars = true
+
+# ── D1 database ──
+# Create it:   npx wrangler d1 create myandict      then paste the database_id it prints below.
+# Create the tables:  npm run db:migrate:remote      Load the sample words (empty database only):  npm run db:seed:remote
+[[d1_databases]]
+binding = "DB"
+database_name = "myandict"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# ── Secrets / variables (never commit real values) ──
+#   npx wrangler secret put TURNSTILE_SECRET     Cloudflare Turnstile secret key (verifies the suggestion and feedback forms)
+#   TURNSTILE_SITE_KEY                            the matching public site key: a plain variable in the dashboard
+#   npx wrangler secret put RATE_LIMIT_SALT      any long random string; salts the hash of visitors' IP addresses
+# Local development: copy .dev.vars.example to .dev.vars.

@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `npm run dev`. These are Cloudflare's published Turnstile TEST keys: they always pass, and are useless in production.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+RATE_LIMIT_SALT=local-development-only

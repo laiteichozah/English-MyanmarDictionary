@@ -1,0 +1,2 @@
+# One line-ending style (LF) in the repository and in every checkout, on Windows too.
+* text=auto eol=lf

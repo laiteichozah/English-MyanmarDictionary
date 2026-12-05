@@ -1,0 +1,23 @@
+{
+  "name": "english-myanmar-dictionary-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API Worker (Cloudflare Workers + D1) of the English ⇄ Myanmar Dictionary",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --no-warnings --test \"test/*.test.mjs\"",
+    "seed:build": "node scripts/build-seed.mjs",
+    "db:create": "wrangler d1 create myandict",
+    "db:migrate:local": "wrangler d1 migrations apply myandict --local",
+    "db:migrate:remote": "wrangler d1 migrations apply myandict --remote",
+    "db:seed:local": "wrangler d1 execute myandict --local --file=./seed.sql",
+    "db:seed:remote": "wrangler d1 execute myandict --remote --file=./seed.sql",
+    "db:inbox": "wrangler d1 execute myandict --remote --command \"SELECT id, created_at, source_lang, source_word, suggested_definition, submitter_email FROM suggestions WHERE status = 'new' ORDER BY id\"",
+    "db:feedback": "wrangler d1 execute myandict --remote --command \"SELECT id, created_at, subject, message, email FROM feedback WHERE status = 'new' ORDER BY id\""
+  },
+  "devDependencies": {
+    "wrangler": "^4.161.0"
+  }
+}

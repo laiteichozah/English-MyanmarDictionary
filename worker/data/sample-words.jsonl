@@ -1,0 +1,184 @@
+{"w":"water","pos":"noun","ipa":"ˈwɔːtər","m":[{"d":"A clear liquid that falls as rain, fills rivers and seas, and is drunk by people and animals.","my":["ရေ"],"ex":[["Please give me some water.","ရေ နည်းနည်း ပေးပါ။"]]}]}
+{"w":"rice","pos":"noun","ipa":"raɪs","m":[{"d":"The small white or brown grains of a cereal plant, before they are cooked.","my":["ဆန်"]},{"d":"Rice that has been cooked and is eaten as a meal; the main food of Myanmar.","my":["ထမင်း"],"ex":[["We eat rice every day.","နေ့တိုင်း ထမင်းစားကြတယ်။"]]}]}
+{"w":"house","pos":"noun","ipa":"haʊs","m":[{"d":"A building where people live.","my":["အိမ်"],"ex":[["This house is very big.","ဒီအိမ်က အရမ်းကြီးတယ်။"]]}]}
+{"w":"book","pos":"noun","ipa":"bʊk","m":[{"d":"A set of printed pages fastened together inside a cover, to be read.","my":["စာအုပ်"],"ex":[["She is reading a book.","သူမက စာအုပ်ဖတ်နေတယ်။"]]}]}
+{"w":"school","pos":"noun","ipa":"skuːl","m":[{"d":"A place where children go to be taught.","my":["ကျောင်း"],"ex":[["The children go to school.","ကလေးတွေ ကျောင်းသွားတယ်။"]]}]}
+{"w":"teacher","pos":"noun","ipa":"ˈtiːtʃər","m":[{"d":"A person whose job is to teach in a school or college.","my":["ဆရာ","ဆရာမ"],"n":"ဆရာ is used for a male teacher and ဆရာမ for a female teacher.","ex":[["The teacher is kind.","ဆရာက သဘောကောင်းတယ်။"]]}]}
+{"w":"student","pos":"noun","ipa":"ˈstuːdənt","m":[{"d":"A person who is studying at a school, college or university.","my":["ကျောင်းသား","ကျောင်းသူ"],"n":"ကျောင်းသား is a male student and ကျောင်းသူ a female student."}]}
+{"w":"friend","pos":"noun","ipa":"frend","m":[{"d":"A person you know well and like, who is not a member of your family.","my":["သူငယ်ချင်း","မိတ်ဆွေ"],"ex":[["A good friend is hard to find.","သူငယ်ချင်းကောင်း ရှာရခက်တယ်။"]]}]}
+{"w":"mother","pos":"noun","ipa":"ˈmʌðər","m":[{"d":"A woman who has a child.","my":["အမေ","မိခင်"],"n":"အမေ is the everyday word; မိခင် is more formal.","ex":[["Mother is cooking in the kitchen.","အမေက မီးဖိုချောင်မှာ ချက်နေတယ်။"]]}]}
+{"w":"father","pos":"noun","ipa":"ˈfɑːðər","m":[{"d":"A man who has a child.","my":["အဖေ","ဖခင်"],"n":"အဖေ is the everyday word; ဖခင် is more formal.","ex":[["Father works in an office.","အဖေက ရုံးမှာ အလုပ်လုပ်တယ်။"]]}]}
+{"w":"family","pos":"noun","ipa":"ˈfæməli","m":[{"d":"A group of people who are related to each other, such as parents and their children.","my":["မိသားစု"]}]}
+{"w":"child","pos":"noun","ipa":"tʃaɪld","m":[{"d":"A young person who is not yet an adult.","my":["ကလေး"],"ex":[["The child is sleeping.","ကလေးက အိပ်နေတယ်။"]]}]}
+{"w":"man","pos":"noun","ipa":"mæn","m":[{"d":"An adult male person.","my":["အမျိုးသား","ယောက်ျား"],"n":"အမျိုးသား is the polite word; ယောက်ျား is the plain, everyday word."}],"ant":["woman"]}
+{"w":"woman","pos":"noun","ipa":"ˈwʊmən","m":[{"d":"An adult female person.","my":["အမျိုးသမီး","မိန်းမ"],"n":"အမျိုးသမီး is the polite word; မိန်းမ is the plain, everyday word."}],"ant":["man"]}
+{"w":"person","pos":"noun","ipa":"ˈpɜːrsn","m":[{"d":"A human being, as an individual.","my":["လူ"]}]}
+{"w":"name","pos":"noun","ipa":"neɪm","m":[{"d":"The word or words by which a person, place or thing is known.","my":["နာမည်","အမည်"],"ex":[["What is your name?","နာမည်ဘယ်လိုခေါ်လဲ။"]]}]}
+{"w":"day","pos":"noun","ipa":"deɪ","m":[{"d":"A period of twenty-four hours; also the time when it is light.","my":["နေ့"],"ex":[["Today is Sunday.","ဒီနေ့ တနင်္ဂနွေနေ့ပါ။"]]}],"ant":["night"]}
+{"w":"night","pos":"noun","ipa":"naɪt","m":[{"d":"The time of darkness between one day and the next.","my":["ည"]}],"ant":["day"]}
+{"w":"morning","pos":"noun","ipa":"ˈmɔːrnɪŋ","m":[{"d":"The early part of the day, from sunrise until about noon.","my":["မနက်","နံနက်"]}]}
+{"w":"sun","pos":"noun","ipa":"sʌn","m":[{"d":"The star that the Earth moves around, which gives us light and heat.","my":["နေ"],"ex":[["The sun is hot today.","ဒီနေ့ နေပူတယ်။"]]}]}
+{"w":"moon","pos":"noun","ipa":"muːn","m":[{"d":"The round object that moves around the Earth and shines at night.","my":["လ"],"ex":[["The moon is bright tonight.","ဒီည လသာတယ်။"]]}]}
+{"w":"star","pos":"noun","ipa":"stɑːr","m":[{"d":"A bright point of light in the night sky.","my":["ကြယ်"]}]}
+{"w":"rain","pos":"noun","ipa":"reɪn","m":[{"d":"Water that falls from the clouds in drops.","my":["မိုး"],"ex":[["The rain has stopped.","မိုးတိတ်သွားပြီ။"]]}]}
+{"w":"rain","pos":"verb","m":[{"d":"To fall from the clouds as drops of water.","my":["မိုးရွာ"]}]}
+{"w":"river","pos":"noun","ipa":"ˈrɪvər","m":[{"d":"A large natural stream of water flowing towards the sea.","my":["မြစ်"],"ex":[["The river is very wide.","မြစ်က အရမ်းကျယ်တယ်။"]]}]}
+{"w":"mountain","pos":"noun","ipa":"ˈmaʊntn","m":[{"d":"A very high hill.","my":["တောင်"],"ex":[["We climbed the mountain.","တောင်ပေါ်တက်ခဲ့ကြတယ်။"]]}]}
+{"w":"tree","pos":"noun","ipa":"triː","m":[{"d":"A tall plant with a thick wooden trunk, branches and leaves.","my":["သစ်ပင်"]}]}
+{"w":"flower","pos":"noun","ipa":"ˈflaʊər","m":[{"d":"The coloured part of a plant, which later makes seeds.","my":["ပန်း"],"ex":[["The flowers are blooming.","ပန်းတွေ ပွင့်နေတယ်။"]]}]}
+{"w":"fire","pos":"noun","ipa":"ˈfaɪər","m":[{"d":"The heat, light and flames made when something burns.","my":["မီး"]}]}
+{"w":"road","pos":"noun","ipa":"roʊd","m":[{"d":"A hard way built for vehicles and people to travel on.","my":["လမ်း"],"ex":[["The road is long.","လမ်းက ရှည်တယ်။"]]}]}
+{"w":"city","pos":"noun","ipa":"ˈsɪti","m":[{"d":"A large and important town.","my":["မြို့"]}]}
+{"w":"village","pos":"noun","ipa":"ˈvɪlɪdʒ","m":[{"d":"A very small town, usually in the countryside.","my":["ရွာ"]}]}
+{"w":"country","pos":"noun","ipa":"ˈkʌntri","m":[{"d":"An area of land with its own government and borders, such as Myanmar.","my":["နိုင်ငံ"]}]}
+{"w":"food","pos":"noun","ipa":"fuːd","m":[{"d":"Anything that people or animals eat to stay alive and healthy.","my":["အစားအစာ","အစားအသောက်"],"ex":[["This food is delicious.","ဒီအစားအစာက စားလို့ကောင်းတယ်။"]]}]}
+{"w":"tea","pos":"noun","ipa":"tiː","m":[{"d":"A hot drink made by pouring boiling water on the dried leaves of the tea plant.","my":["လက်ဖက်ရည်","ရေနွေးကြမ်း"],"n":"လက်ဖက်ရည် is sweet milk tea; ရေနွေးကြမ်း is plain tea served without milk or sugar.","ex":[["The tea is hot.","လက်ဖက်ရည်က ပူတယ်။"]]}]}
+{"w":"fish","pos":"noun","ipa":"fɪʃ","m":[{"d":"An animal that lives in water and breathes through gills; also its meat.","my":["ငါး"]}]}
+{"w":"egg","pos":"noun","ipa":"eɡ","m":[{"d":"An oval object laid by a bird, from which a baby bird comes; a hen's egg is eaten as food.","my":["ဥ","ကြက်ဥ"],"n":"ကြက်ဥ is specifically a hen's egg."}]}
+{"w":"chicken","pos":"noun","ipa":"ˈtʃɪkɪn","m":[{"d":"A bird kept on farms for its eggs and meat.","my":["ကြက်"]},{"d":"The meat of this bird, eaten as food.","my":["ကြက်သား"]}]}
+{"w":"dog","pos":"noun","ipa":"dɔːɡ","m":[{"d":"A common animal kept as a pet or used for guarding and hunting.","my":["ခွေး"],"ex":[["The dog is barking.","ခွေးဟောင်နေတယ်။"]]}]}
+{"w":"cat","pos":"noun","ipa":"kæt","m":[{"d":"A small furry animal kept as a pet.","my":["ကြောင်"],"ex":[["The cat is sleeping.","ကြောင်က အိပ်နေတယ်။"]]}]}
+{"w":"bird","pos":"noun","ipa":"bɜːrd","m":[{"d":"An animal with feathers and wings that lays eggs; most birds can fly.","my":["ငှက်"]}]}
+{"w":"elephant","pos":"noun","ipa":"ˈelɪfənt","m":[{"d":"A very large grey animal with a long trunk and two tusks.","my":["ဆင်"]}]}
+{"w":"money","pos":"noun","ipa":"ˈmʌni","m":[{"d":"The coins and notes used to buy things.","my":["ပိုက်ဆံ","ငွေ"],"ex":[["Money is not everything.","ပိုက်ဆံက အရာအားလုံး မဟုတ်ဘူး။"]]}]}
+{"w":"time","pos":"noun","ipa":"taɪm","m":[{"d":"What clocks measure: the hours, minutes and days in which things happen.","my":["အချိန်"],"ex":[["What time is it?","ဘယ်နှစ်နာရီရှိပြီလဲ။"]]}]}
+{"w":"work","pos":"noun","ipa":"wɜːrk","m":[{"d":"Something you do to earn money; a job.","my":["အလုပ်"]}]}
+{"w":"work","pos":"verb","m":[{"d":"To do a job or a task, usually to earn money.","my":["အလုပ်လုပ်"],"ex":[["Father works in an office.","အဖေက ရုံးမှာ အလုပ်လုပ်တယ်။"]]}]}
+{"w":"hand","pos":"noun","ipa":"hænd","m":[{"d":"The part of the body at the end of the arm, with fingers.","my":["လက်"]}]}
+{"w":"head","pos":"noun","ipa":"hed","m":[{"d":"The part of the body above the neck, containing the brain, eyes and mouth.","my":["ခေါင်း"]}]}
+{"w":"eye","pos":"noun","ipa":"aɪ","m":[{"d":"The part of the body that you see with.","my":["မျက်စိ","မျက်လုံး"],"n":"မျက်လုံး is the eyeball itself; မျက်စိ is the eye and the sense of sight."}]}
+{"w":"mouth","pos":"noun","ipa":"maʊθ","m":[{"d":"The opening in the face used for eating and speaking.","my":["ပါးစပ်"]}]}
+{"w":"heart","pos":"noun","ipa":"hɑːrt","m":[{"d":"The organ in the chest that pumps blood around the body.","my":["နှလုံး"]},{"d":"The centre of a person's feelings and emotions.","my":["နှလုံးသား","စိတ်"]}]}
+{"w":"body","pos":"noun","ipa":"ˈbɑːdi","m":[{"d":"The whole physical form of a person or an animal.","my":["ခန္ဓာကိုယ်","ကိုယ်ခန္ဓာ"]}]}
+{"w":"market","pos":"noun","ipa":"ˈmɑːrkɪt","m":[{"d":"A place where people buy and sell food and other goods.","my":["ဈေး"],"ex":[["The market opens early.","ဈေးက စောစောဖွင့်တယ်။"]]}]}
+{"w":"hospital","pos":"noun","ipa":"ˈhɑːspɪtl","m":[{"d":"A place where sick or injured people are treated by doctors and nurses.","my":["ဆေးရုံ"]}]}
+{"w":"pagoda","pos":"noun","ipa":"pəˈɡoʊdə","m":[{"d":"A Buddhist temple or shrine, often tall and pointed, such as those found across Myanmar.","my":["ဘုရား","စေတီ"]}]}
+{"w":"monastery","pos":"noun","ipa":"ˈmɑːnəsteri","m":[{"d":"A building where Buddhist monks live and study.","my":["ဘုန်းကြီးကျောင်း"]}]}
+{"w":"bridge","pos":"noun","ipa":"brɪdʒ","m":[{"d":"A structure built over a river or road so that people can cross it.","my":["တံတား"]}]}
+{"w":"boat","pos":"noun","ipa":"boʊt","m":[{"d":"A small vehicle that travels on water.","my":["လှေ"]}]}
+{"w":"ship","pos":"noun","ipa":"ʃɪp","m":[{"d":"A large boat that carries people or goods across the sea.","my":["သင်္ဘော"]}]}
+{"w":"car","pos":"noun","ipa":"kɑːr","m":[{"d":"A road vehicle with four wheels and an engine, for a small number of passengers.","my":["ကား","မော်တော်ကား"]}]}
+{"w":"bus","pos":"noun","ipa":"bʌs","m":[{"d":"A large road vehicle that carries many passengers.","my":["ဘတ်စ်ကား"]}]}
+{"w":"train","pos":"noun","ipa":"treɪn","m":[{"d":"A line of connected carriages pulled along a railway.","my":["ရထား"],"ex":[["The train is fast.","ရထားက မြန်တယ်။"]]}]}
+{"w":"airplane","pos":"noun","ipa":"ˈerpleɪn","m":[{"d":"A vehicle with wings and engines that flies through the air.","my":["လေယာဉ်ပျံ","လေယာဉ်"]}]}
+{"w":"door","pos":"noun","ipa":"dɔːr","m":[{"d":"A movable panel used to open and close the entrance to a room, building or vehicle.","my":["တံခါး"]}]}
+{"w":"window","pos":"noun","ipa":"ˈwɪndoʊ","m":[{"d":"An opening in a wall, filled with glass or covered by shutters, to let in light and air.","my":["ပြတင်းပေါက်"]}]}
+{"w":"room","pos":"noun","ipa":"ruːm","m":[{"d":"A part of a building with its own walls, floor and ceiling.","my":["အခန်း"],"ex":[["The room is small.","အခန်းက သေးတယ်။"]]}]}
+{"w":"table","pos":"noun","ipa":"ˈteɪbl","m":[{"d":"A piece of furniture with a flat top on legs.","my":["စားပွဲ"]}]}
+{"w":"chair","pos":"noun","ipa":"tʃer","m":[{"d":"A seat for one person, with a back and usually four legs.","my":["ကုလားထိုင်"]}]}
+{"w":"banana","pos":"noun","ipa":"bəˈnænə","m":[{"d":"A long curved fruit with a yellow skin.","my":["ငှက်ပျောသီး"]}]}
+{"w":"mango","pos":"noun","ipa":"ˈmæŋɡoʊ","m":[{"d":"A sweet tropical fruit with a large stone and juicy yellow flesh.","my":["သရက်သီး"]}]}
+{"w":"apple","pos":"noun","ipa":"ˈæpl","m":[{"d":"A round fruit with red, green or yellow skin and white flesh.","my":["ပန်းသီး"]}]}
+{"w":"orange","pos":"noun","ipa":"ˈɔːrɪndʒ","m":[{"d":"A round citrus fruit with a thick orange skin and juicy segments.","my":["လိမ္မော်သီး"]}]}
+{"w":"salt","pos":"noun","ipa":"sɔːlt","m":[{"d":"A white mineral used to flavour and preserve food.","my":["ဆား"]}]}
+{"w":"sugar","pos":"noun","ipa":"ˈʃʊɡər","m":[{"d":"A sweet white or brown substance used to flavour food and drink.","my":["သကြား"]}]}
+{"w":"milk","pos":"noun","ipa":"mɪlk","m":[{"d":"A white liquid produced by female mammals to feed their young, drunk by people.","my":["နို့"]}]}
+{"w":"coffee","pos":"noun","ipa":"ˈkɔːfi","m":[{"d":"A hot brown drink made from ground roasted coffee beans.","my":["ကော်ဖီ"]}]}
+{"w":"bread","pos":"noun","ipa":"bred","m":[{"d":"A common food made by baking a mixture of flour and water.","my":["ပေါင်မုန့်"]}]}
+{"w":"meat","pos":"noun","ipa":"miːt","m":[{"d":"The flesh of an animal, eaten as food.","my":["အသား"]}]}
+{"w":"vegetable","pos":"noun","ipa":"ˈvedʒtəbl","m":[{"d":"A plant, or part of one, that is eaten as food, such as a carrot or a cabbage.","my":["ဟင်းသီးဟင်းရွက်"],"ex":[["They sell vegetables.","ဟင်းသီးဟင်းရွက် ရောင်းတယ်။"]]}]}
+{"w":"soup","pos":"noun","ipa":"suːp","m":[{"d":"A liquid food made by cooking meat, fish or vegetables in water.","my":["ဟင်းချို"]}]}
+{"w":"year","pos":"noun","ipa":"jɪr","m":[{"d":"A period of twelve months, or 365 days.","my":["နှစ်"]}]}
+{"w":"month","pos":"noun","ipa":"mʌnθ","m":[{"d":"One of the twelve parts of a year.","my":["လ"]}]}
+{"w":"week","pos":"noun","ipa":"wiːk","m":[{"d":"A period of seven days.","my":["ရက်သတ္တပတ်","အပတ်"]}]}
+{"w":"hour","pos":"noun","ipa":"ˈaʊər","m":[{"d":"A period of sixty minutes.","my":["နာရီ"]}]}
+{"w":"minute","pos":"noun","ipa":"ˈmɪnɪt","m":[{"d":"A period of sixty seconds.","my":["မိနစ်"]}]}
+{"w":"today","pos":"adverb","ipa":"təˈdeɪ","m":[{"d":"On this present day.","my":["ဒီနေ့","ယနေ့"],"n":"ဒီနေ့ is everyday speech; ယနေ့ is formal and written."}]}
+{"w":"tomorrow","pos":"adverb","ipa":"təˈmɑːroʊ","m":[{"d":"On the day after today.","my":["မနက်ဖြန်"],"ex":[["See you tomorrow.","မနက်ဖြန်တွေ့မယ်နော်။"]]}]}
+{"w":"yesterday","pos":"adverb","ipa":"ˈjestərdeɪ","m":[{"d":"On the day before today.","my":["မနေ့က"]}]}
+{"w":"now","pos":"adverb","ipa":"naʊ","m":[{"d":"At the present time.","my":["အခု","ယခု"],"n":"အခု is everyday speech; ယခု is formal and written."}]}
+{"w":"eat","pos":"verb","ipa":"iːt","m":[{"d":"To put food in your mouth and swallow it.","my":["စား"],"ex":[["Let's eat.","စားကြရအောင်။"]]}]}
+{"w":"drink","pos":"verb","ipa":"drɪŋk","m":[{"d":"To take liquid into your mouth and swallow it.","my":["သောက်"],"ex":[["Drink more water.","ရေပိုသောက်ပါ။"]]}]}
+{"w":"go","pos":"verb","ipa":"ɡoʊ","m":[{"d":"To move or travel from one place to another, away from the speaker.","my":["သွား"],"ex":[["Let's go.","သွားကြရအောင်။"]]}],"ant":["come"]}
+{"w":"come","pos":"verb","ipa":"kʌm","m":[{"d":"To move or travel towards the speaker or a place.","my":["လာ"],"ex":[["Please come here.","ဒီကိုလာပါ။"]]}],"ant":["go"]}
+{"w":"see","pos":"verb","ipa":"siː","m":[{"d":"To notice or be aware of something with your eyes.","my":["မြင်","ကြည့်"],"n":"မြင် means to catch sight of something; ကြည့် means to look at or watch it on purpose."}]}
+{"w":"hear","pos":"verb","ipa":"hɪr","m":[{"d":"To notice a sound with your ears.","my":["ကြား"]}]}
+{"w":"speak","pos":"verb","ipa":"spiːk","m":[{"d":"To say words; to talk.","my":["ပြော","ပြောဆို"]}]}
+{"w":"read","pos":"verb","ipa":"riːd","m":[{"d":"To look at written words and understand them.","my":["ဖတ်"],"ex":[["Read this book.","ဒီစာအုပ်ကို ဖတ်ပါ။"]]}]}
+{"w":"write","pos":"verb","ipa":"raɪt","m":[{"d":"To make letters or words on paper or a screen.","my":["ရေး"],"ex":[["Please write your name.","နာမည်ရေးပေးပါ။"]]}]}
+{"w":"sleep","pos":"verb","ipa":"sliːp","m":[{"d":"To rest with your eyes closed and your mind not awake.","my":["အိပ်"],"ex":[["The baby is sleeping.","ကလေးငယ်က အိပ်နေတယ်။"]]}]}
+{"w":"love","pos":"verb","ipa":"lʌv","m":[{"d":"To care very much about someone or something.","my":["ချစ်"],"ex":[["Parents love their children.","မိဘတွေက သားသမီးတွေကို ချစ်ကြတယ်။"]]}]}
+{"w":"love","pos":"noun","m":[{"d":"A strong feeling of affection for someone or something.","my":["ချစ်ခြင်း","မေတ္တာ"]}]}
+{"w":"know","pos":"verb","ipa":"noʊ","m":[{"d":"To have information about something in your mind.","my":["သိ"]}]}
+{"w":"help","pos":"verb","ipa":"help","m":[{"d":"To do something useful for someone so that a task is easier for them.","my":["ကူညီ"],"ex":[["Please help me.","ကူညီပါ။"]]}]}
+{"w":"help","pos":"noun","m":[{"d":"The act of helping someone.","my":["အကူအညီ"]}]}
+{"w":"learn","pos":"verb","ipa":"lɜːrn","m":[{"d":"To get knowledge or a skill by study or practice.","my":["သင်ယူ","လေ့လာ"]}]}
+{"w":"teach","pos":"verb","ipa":"tiːtʃ","m":[{"d":"To give someone knowledge or a skill.","my":["သင်ပေး","သင်ကြား"]}]}
+{"w":"buy","pos":"verb","ipa":"baɪ","m":[{"d":"To get something by paying money for it.","my":["ဝယ်"],"ex":[["Buy some fruit.","သစ်သီးဝယ်ပါ။"]]}],"ant":["sell"]}
+{"w":"sell","pos":"verb","ipa":"sel","m":[{"d":"To give something to someone in exchange for money.","my":["ရောင်း"]}],"ant":["buy"]}
+{"w":"give","pos":"verb","ipa":"ɡɪv","m":[{"d":"To hand something to someone so that they have it.","my":["ပေး"]}],"ant":["take"]}
+{"w":"take","pos":"verb","ipa":"teɪk","m":[{"d":"To get hold of something and carry or move it.","my":["ယူ"]}],"ant":["give"]}
+{"w":"sit","pos":"verb","ipa":"sɪt","m":[{"d":"To rest with your weight on your bottom, as on a chair.","my":["ထိုင်"]}]}
+{"w":"stand","pos":"verb","ipa":"stænd","m":[{"d":"To be on your feet, upright.","my":["ရပ်"]}]}
+{"w":"run","pos":"verb","ipa":"rʌn","m":[{"d":"To move quickly on your feet.","my":["ပြေး"],"ex":[["The boy is running.","ကောင်လေးက ပြေးနေတယ်။"]]}]}
+{"w":"walk","pos":"verb","ipa":"wɔːk","m":[{"d":"To move along on foot at a normal speed.","my":["လမ်းလျှောက်"]}]}
+{"w":"open","pos":"verb","ipa":"ˈoʊpən","m":[{"d":"To move something such as a door so that people can go through it, or to make it no longer closed.","my":["ဖွင့်"],"ex":[["Open the door.","တံခါးဖွင့်ပါ။"]]}],"ant":["close"]}
+{"w":"close","pos":"verb","ipa":"kloʊz","m":[{"d":"To shut something such as a door or a window.","my":["ပိတ်"],"ex":[["Close the window.","ပြတင်းပေါက်ပိတ်ပါ။"]]}],"ant":["open"]}
+{"w":"begin","pos":"verb","ipa":"bɪˈɡɪn","m":[{"d":"To start doing something, or to start to happen.","my":["စ","စတင်"]}]}
+{"w":"want","pos":"verb","ipa":"wɑːnt","m":[{"d":"To feel that you would like to have or do something.","my":["လိုချင်"]}]}
+{"w":"like","pos":"verb","ipa":"laɪk","m":[{"d":"To find someone or something pleasant; to enjoy it.","my":["ကြိုက်","နှစ်သက်"]}]}
+{"w":"think","pos":"verb","ipa":"θɪŋk","m":[{"d":"To have an idea or opinion; to use your mind.","my":["စဉ်းစား","ထင်"],"n":"စဉ်းစား is to think something over; ထင် is to suppose or believe."}]}
+{"w":"live","pos":"verb","ipa":"lɪv","m":[{"d":"To have your home in a place.","my":["နေထိုင်","နေ"]}]}
+{"w":"die","pos":"verb","ipa":"daɪ","m":[{"d":"To stop living.","my":["သေ"]}]}
+{"w":"wait","pos":"verb","ipa":"weɪt","m":[{"d":"To stay where you are until something happens or someone comes.","my":["စောင့်"],"ex":[["Please wait.","ခဏစောင့်ပါ။"]]}]}
+{"w":"understand","pos":"verb","ipa":"ˌʌndərˈstænd","m":[{"d":"To know what something means.","my":["နားလည်"],"ex":[["I don't understand.","နားမလည်ဘူး။"]]}]}
+{"w":"good","pos":"adjective","ipa":"ɡʊd","m":[{"d":"Of high quality; pleasant or satisfactory.","my":["ကောင်း"],"ex":[["This is good.","ဒါကောင်းတယ်။"]]}],"ant":["bad"]}
+{"w":"bad","pos":"adjective","ipa":"bæd","m":[{"d":"Not good; unpleasant or of low quality.","my":["ဆိုး"]}],"ant":["good"]}
+{"w":"big","pos":"adjective","ipa":"bɪɡ","m":[{"d":"Of large size.","my":["ကြီး"],"ex":[["The tree is big.","သစ်ပင်က ကြီးတယ်။"]]}],"ant":["small"]}
+{"w":"small","pos":"adjective","ipa":"smɔːl","m":[{"d":"Of little size.","my":["သေး","ငယ်"]}],"ant":["big"]}
+{"w":"new","pos":"adjective","ipa":"nuː","m":[{"d":"Recently made, bought or found; not old.","my":["သစ်","အသစ်"]}],"ant":["old"]}
+{"w":"old","pos":"adjective","ipa":"oʊld","m":[{"d":"Having existed for a long time; not new.","my":["ဟောင်း"],"ex":[["This is an old temple.","ဒါက ဘုရားဟောင်းပါ။"]]}],"ant":["new"]}
+{"w":"beautiful","pos":"adjective","ipa":"ˈbjuːtɪfl","m":[{"d":"Very pleasant to look at or to hear.","my":["လှ","လှပ"],"ex":[["The flowers are beautiful.","ပန်းတွေ လှတယ်။"]]}]}
+{"w":"hot","pos":"adjective","ipa":"hɑːt","m":[{"d":"Having a high temperature.","my":["ပူ"]}],"ant":["cold"]}
+{"w":"cold","pos":"adjective","ipa":"koʊld","m":[{"d":"Having a low temperature.","my":["အေး","ချမ်း"],"n":"အေး describes things that are cold, such as water; ချမ်း describes feeling cold or cold weather.","ex":[["The water is cold.","ရေက အေးတယ်။"]]}],"ant":["hot"]}
+{"w":"happy","pos":"adjective","ipa":"ˈhæpi","m":[{"d":"Feeling pleasure and joy.","my":["ပျော်ရွှင်","ပျော်"],"ex":[["The children are happy.","ကလေးတွေ ပျော်နေတယ်။"]]}],"ant":["sad"]}
+{"w":"sad","pos":"adjective","ipa":"sæd","m":[{"d":"Feeling unhappy.","my":["ဝမ်းနည်း"]}],"ant":["happy"]}
+{"w":"fast","pos":"adjective","ipa":"fæst","m":[{"d":"Moving or able to move quickly.","my":["မြန်"]}],"ant":["slow"]}
+{"w":"slow","pos":"adjective","ipa":"sloʊ","m":[{"d":"Not moving quickly.","my":["နှေး"]}],"ant":["fast"]}
+{"w":"long","pos":"adjective","ipa":"lɔːŋ","m":[{"d":"Measuring a great distance from one end to the other; lasting a lot of time.","my":["ရှည်"]}],"ant":["short"]}
+{"w":"short","pos":"adjective","ipa":"ʃɔːrt","m":[{"d":"Measuring a small distance from one end to the other.","my":["တို"],"n":"တို describes length; for a person's height the word is ပု."}],"ant":["long"]}
+{"w":"high","pos":"adjective","ipa":"haɪ","m":[{"d":"Reaching far up from the ground.","my":["မြင့်"]}],"ant":["low"]}
+{"w":"low","pos":"adjective","ipa":"loʊ","m":[{"d":"Not high; close to the ground.","my":["နိမ့်"]}],"ant":["high"]}
+{"w":"easy","pos":"adjective","ipa":"ˈiːzi","m":[{"d":"Not difficult; needing little effort.","my":["လွယ်"],"ex":[["This lesson is easy.","ဒီသင်ခန်းစာက လွယ်တယ်။"]]}],"ant":["difficult"]}
+{"w":"difficult","pos":"adjective","ipa":"ˈdɪfɪkəlt","m":[{"d":"Not easy; needing effort or skill.","my":["ခက်"],"ex":[["The question is difficult.","မေးခွန်းက ခက်တယ်။"]]}],"ant":["easy"]}
+{"w":"many","pos":"adjective","ipa":"ˈmeni","m":[{"d":"A large number of.","my":["များ"]}],"ant":["few"]}
+{"w":"few","pos":"adjective","ipa":"fjuː","m":[{"d":"Not many; a small number of.","my":["နည်း"]}],"ant":["many"]}
+{"w":"clean","pos":"adjective","ipa":"kliːn","m":[{"d":"Free from dirt.","my":["သန့်ရှင်း","သန့်"]}]}
+{"w":"red","pos":"adjective","ipa":"red","m":[{"d":"Of the colour of blood.","my":["နီ"]}]}
+{"w":"blue","pos":"adjective","ipa":"bluː","m":[{"d":"Of the colour of a clear sky.","my":["ပြာ"]}]}
+{"w":"green","pos":"adjective","ipa":"ɡriːn","m":[{"d":"Of the colour of fresh grass or leaves.","my":["စိမ်း"]}]}
+{"w":"yellow","pos":"adjective","ipa":"ˈjeloʊ","m":[{"d":"Of the colour of a ripe banana.","my":["ဝါ"]}]}
+{"w":"white","pos":"adjective","ipa":"waɪt","m":[{"d":"Of the colour of milk or snow.","my":["ဖြူ"]}],"ant":["black"]}
+{"w":"black","pos":"adjective","ipa":"blæk","m":[{"d":"Of the darkest colour, like coal.","my":["မည်း","နက်"]}],"ant":["white"]}
+{"w":"one","pos":"number","ipa":"wʌn","m":[{"d":"The number 1 (၁).","my":["တစ်"]}]}
+{"w":"two","pos":"number","ipa":"tuː","m":[{"d":"The number 2 (၂).","my":["နှစ်"]}]}
+{"w":"three","pos":"number","ipa":"θriː","m":[{"d":"The number 3 (၃).","my":["သုံး"]}]}
+{"w":"four","pos":"number","ipa":"fɔːr","m":[{"d":"The number 4 (၄).","my":["လေး"]}]}
+{"w":"five","pos":"number","ipa":"faɪv","m":[{"d":"The number 5 (၅).","my":["ငါး"]}]}
+{"w":"six","pos":"number","ipa":"sɪks","m":[{"d":"The number 6 (၆).","my":["ခြောက်"]}]}
+{"w":"seven","pos":"number","ipa":"ˈsevn","m":[{"d":"The number 7 (၇).","my":["ခုနစ်"]}]}
+{"w":"eight","pos":"number","ipa":"eɪt","m":[{"d":"The number 8 (၈).","my":["ရှစ်"]}]}
+{"w":"nine","pos":"number","ipa":"naɪn","m":[{"d":"The number 9 (၉).","my":["ကိုး"]}]}
+{"w":"ten","pos":"number","ipa":"ten","m":[{"d":"The number 10 (၁၀).","my":["ဆယ်","တစ်ဆယ်"]}]}
+{"w":"hello","pos":"interjection","ipa":"həˈloʊ","m":[{"d":"A word used to greet someone.","my":["မင်္ဂလာပါ"],"n":"A polite greeting that can be used at any time of day."}]}
+{"w":"good morning","pos":"phrase","m":[{"d":"A greeting used in the morning.","my":["မင်္ဂလာနံနက်ခင်းပါ"],"n":"Formal. In everyday speech people more often greet each other with မင်္ဂလာပါ or ask whether the other person has eaten."}]}
+{"w":"good night","pos":"phrase","m":[{"d":"A wish said to someone going to bed.","my":["ညအိပ်ကောင်းပါစေ"]}]}
+{"w":"thank you","pos":"phrase","m":[{"d":"Words used to show that you are grateful.","my":["ကျေးဇူးတင်ပါတယ်","ကျေးဇူးပါ"]}]}
+{"w":"please","pos":"adverb","ipa":"pliːz","m":[{"d":"A polite word used when asking for something.","my":["ကျေးဇူးပြု၍"],"n":"In speech, politeness is usually shown by adding ပါ to the verb, as in ပေးပါ (please give)."}]}
+{"w":"sorry","pos":"interjection","ipa":"ˈsɑːri","m":[{"d":"A word used to say that you apologise for something you did.","my":["တောင်းပန်ပါတယ်"]}]}
+{"w":"welcome","pos":"interjection","ipa":"ˈwelkəm","m":[{"d":"A word used to greet someone who has just arrived.","my":["ကြိုဆိုပါတယ်"]}]}
+{"w":"yes","pos":"interjection","ipa":"jes","m":[{"d":"A word used to agree or to answer a question positively.","my":["ဟုတ်ကဲ့","ဟုတ်တယ်"],"n":"ဟုတ်ကဲ့ is the polite form."}],"ant":["no"]}
+{"w":"no","pos":"interjection","ipa":"noʊ","m":[{"d":"A word used to disagree or to answer a question negatively.","my":["မဟုတ်ဘူး"]}],"ant":["yes"]}
+{"w":"how are you","pos":"phrase","m":[{"d":"A question asking about someone's health or state.","my":["နေကောင်းလား"]}]}
+{"w":"what","pos":"pronoun","ipa":"wʌt","m":[{"d":"A word used to ask for information about something.","my":["ဘာ"]}]}
+{"w":"who","pos":"pronoun","ipa":"huː","m":[{"d":"A word used to ask which person.","my":["ဘယ်သူ"]}]}
+{"w":"where","pos":"adverb","ipa":"wer","m":[{"d":"A word used to ask about a place.","my":["ဘယ်မှာ"]}]}
+{"w":"when","pos":"adverb","ipa":"wen","m":[{"d":"A word used to ask about a time.","my":["ဘယ်တော့","ဘယ်အချိန်"]}]}
+{"w":"why","pos":"adverb","ipa":"waɪ","m":[{"d":"A word used to ask for a reason.","my":["ဘာကြောင့်"]}]}
+{"w":"how","pos":"adverb","ipa":"haʊ","m":[{"d":"A word used to ask in what way, or in what condition.","my":["ဘယ်လို"]}]}
+{"w":"I","pos":"pronoun","ipa":"aɪ","m":[{"d":"The word a speaker uses to refer to themself.","my":["ကျွန်တော်","ကျွန်မ"],"n":"Polite forms depend on the speaker: ကျွန်တော် is used by men and ကျွန်မ by women."}]}
+{"w":"you","pos":"pronoun","ipa":"juː","m":[{"d":"The word used to address the person or people being spoken to.","my":["မင်း","ခင်ဗျား","ရှင်"],"n":"မင်း is informal, used with friends and younger people. ခင်ဗျား (used by men) and ရှင် (used by women) are polite."}]}
+{"w":"we","pos":"pronoun","ipa":"wiː","m":[{"d":"The word a speaker uses to refer to themself and one or more other people.","my":["ကျွန်တော်တို့","ကျွန်မတို့"],"n":"ကျွန်တော်တို့ is used by men and ကျွန်မတို့ by women."}]}
+{"w":"he","pos":"pronoun","ipa":"hiː","m":[{"d":"A male person or animal that has already been mentioned.","my":["သူ"],"n":"Burmese has no grammatical gender: သူ means both he and she."}]}
+{"w":"she","pos":"pronoun","ipa":"ʃiː","m":[{"d":"A female person or animal that has already been mentioned.","my":["သူမ","သူ"],"n":"သူ is used for both he and she; သူမ makes it clear that the person is female."}]}
+{"w":"they","pos":"pronoun","ipa":"ðeɪ","m":[{"d":"More than one person or thing that has already been mentioned.","my":["သူတို့"]}]}
