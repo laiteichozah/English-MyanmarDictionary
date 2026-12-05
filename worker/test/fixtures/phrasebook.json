@@ -1,0 +1,51 @@
+{
+ "categories": [
+  {
+   "id": 1,
+   "english": "GREETINGS",
+   "myanmar": "နှုတ်ခွန်းဆက်စကားများ"
+  },
+  {
+   "id": 2,
+   "english": "SHOPPING",
+   "myanmar": "ဈေးဝယ်သွားခြင်း"
+  },
+  {
+   "id": 3,
+   "english": "ZAWGYI CATEGORY",
+   "myanmar": "ေရ"
+  }
+ ],
+ "sentences": [
+  {
+   "id": 1,
+   "english": "Hello !",
+   "myanmar": "မင်္ဂလာပါ။",
+   "category_id": 1
+  },
+  {
+   "id": 2,
+   "english": "How are you?",
+   "myanmar": "နေကောင်းလား။",
+   "category_id": 1
+  },
+  {
+   "id": 3,
+   "english": "How much is this?",
+   "myanmar": "ဒါ ဘယ်လောက်လဲ။",
+   "category_id": 2
+  },
+  {
+   "id": 4,
+   "english": "A zawgyi sentence",
+   "myanmar": "ေရ",
+   "category_id": 3
+  },
+  {
+   "id": 5,
+   "english": "An orphan",
+   "myanmar": "မိဘမဲ့",
+   "category_id": 99
+  }
+ ]
+}

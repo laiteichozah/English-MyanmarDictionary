@@ -2,14 +2,17 @@
  * English ⇄ Myanmar Dictionary — API Worker (Cloudflare Workers + D1).
  *
  * Public, read-only:
- *   GET  /api/search?q=&lang=en|my[&limit=&offset=]   results for a word typed so far
+ *   GET  /api/search?q=&lang=en|my[&limit=]            results for a word typed so far
  *   GET  /api/suggest?q=&lang=                         autocomplete (8 headwords)
  *   GET  /api/nearest?q=&lang=[&limit=]                "did you mean": the closest headwords
- *   GET  /api/word?q=&lang=                            one word in full: senses, translations, examples, IPA, related
- *   GET  /api/browse?letter=&lang=[&page=]             headwords starting with a letter, 30 a page
+ *   GET  /api/word?q=&lang=                            one word in full: IPA, a Myanmar meaning for each part of speech
+ *   GET  /api/browse?letter=&lang=[&page=]             words starting with a letter, 30 a page
+ *   GET  /api/list?lang=[&page=&span=]                 pages (200 words) of the A–Z lists; span up to 25 for the sitemap
+ *   GET  /api/guides?lang=                             where every page of those lists starts and ends
  *   GET  /api/word-of-the-day                          the same word for everyone on the same UTC day
  *   GET  /api/stats                                    counts for the About page
- *   GET  /api/sitemap-words?lang=[&offset=&limit=]     every headword (for the sitemap and the A–Z pages)
+ *   GET  /api/phrases/categories                       the phrasebook's categories
+ *   GET  /api/phrases?category=                        the sentences of one category
  *   GET  /api/public-config                            the Turnstile site key
  *   GET  /api/health[?deep=1]                          liveness (deep: also asks the database)
  * Public, write (Turnstile-verified, rate-limited):
@@ -17,7 +20,7 @@
  *   POST /api/feedback                                 a visitor sends feedback
  *
  * `lang` is the language of the word being looked up: "en" = English → Myanmar, "my" = Myanmar → English.
- * Only entries with status = 'approved' are ever returned. See README.md for the response shapes.
+ * See README.md for the response shapes.
  */
 
 import {
@@ -162,6 +165,20 @@ async function route(request, env, url) {
       return json(await db.browse(env.DB, { letter, lang, page }), 200, cache(600));
     }
 
+    case '/api/list': {
+      const lang = parseLang(url.searchParams.get('lang'));
+      if (!lang) return fail('Invalid lang parameter. Use "en" or "my".');
+      const page = intParam(url, 'page', 1, 1, 100_000);
+      const span = intParam(url, 'span', 1, 1, db.MAX_LIST_SPAN);
+      return json(await db.list(env.DB, { lang, page, span }), 200, cache(3600));
+    }
+
+    case '/api/guides': {
+      const lang = parseLang(url.searchParams.get('lang'));
+      if (!lang) return fail('Invalid lang parameter. Use "en" or "my".');
+      return json(await db.guides(env.DB, { lang }), 200, cache(3600));
+    }
+
     case '/api/word-of-the-day': {
       const wotd = await db.wordOfTheDay(env.DB);
       if (!wotd) return fail('No word of the day yet', 404, { 'Cache-Control': 'no-store' });
@@ -171,12 +188,14 @@ async function route(request, env, url) {
     case '/api/stats':
       return json(await db.stats(env.DB), 200, cache(3600));
 
-    case '/api/sitemap-words': {
-      const lang = parseLang(url.searchParams.get('lang'));
-      if (!lang) return fail('Invalid lang parameter. Use "en" or "my".');
-      const offset = intParam(url, 'offset', 0, 0, 10_000_000);
-      const limit = intParam(url, 'limit', 45000, 1, 45000);
-      return json(await db.sitemapWords(env.DB, { lang, offset, limit }), 200, cache(3600));
+    case '/api/phrases/categories':
+      return json({ categories: await db.phraseCategories(env.DB) }, 200, cache(3600));
+
+    case '/api/phrases': {
+      const category = parseInt(url.searchParams.get('category') || '', 10);
+      if (!Number.isFinite(category)) return fail('Missing category. Use ?category=1');
+      const found = await db.phrases(env.DB, { category });
+      return found ? json(found, 200, cache(3600)) : fail('Unknown category', 404);
     }
 
     case '/api/public-config':
@@ -186,7 +205,7 @@ async function route(request, env, url) {
     case '':
       return json({
         name: 'English ⇄ Myanmar Dictionary API',
-        endpoints: ['/api/health', '/api/search?q=water&lang=en', '/api/word?q=water&lang=en', '/api/search?q=ရေ&lang=my', '/api/word-of-the-day', '/api/stats'],
+        endpoints: ['/api/health', '/api/search?q=water&lang=en', '/api/word?q=water&lang=en', '/api/search?q=ရေ&lang=my', '/api/word-of-the-day', '/api/stats', '/api/phrases/categories'],
       });
 
     default:

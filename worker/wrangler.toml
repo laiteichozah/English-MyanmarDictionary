@@ -1,5 +1,7 @@
 name = "myandict-api"
 main = "src/worker.js"
+# The Cloudflare account this Worker is deployed to (the login can see more than one, so it is named here).
+account_id = "32f324d2be7cb653172aa757d67197eb"
 compatibility_date = "2024-12-01"
 
 # The API is public and read-mostly. Give it its own hostname once the domain is known, for example:
@@ -14,15 +16,21 @@ keep_vars = true
 
 # ── D1 database ──
 # Create it:   npx wrangler d1 create myandict      then paste the database_id it prints below.
-# Create the tables:  npm run db:migrate:remote      Load the sample words (empty database only):  npm run db:seed:remote
+# Create the tables:  npm run db:migrate:remote      Load the dictionary: npm run import, then npm run db:load:remote (see ../README.md)
 [[d1_databases]]
 binding = "DB"
 database_name = "myandict"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "9955cd14-22b5-43a9-9d31-bf92673cb20a"
 migrations_dir = "migrations"
 
 # ── Secrets / variables (never commit real values) ──
 #   npx wrangler secret put TURNSTILE_SECRET     Cloudflare Turnstile secret key (verifies the suggestion and feedback forms)
-#   TURNSTILE_SITE_KEY                            the matching public site key: a plain variable in the dashboard
+#   TURNSTILE_SITE_KEY                            the matching public site key (below, in [vars]: it is public by design)
 #   npx wrangler secret put RATE_LIMIT_SALT      any long random string; salts the hash of visitors' IP addresses
 # Local development: copy .dev.vars.example to .dev.vars.
+
+# ── Public variables ──
+[vars]
+# The public site key of the Turnstile widget created for myandict.pages.dev. If the site gets its own domain, add that hostname
+# to the widget (Turnstile → the widget → Hostnames); the key stays the same.
+TURNSTILE_SITE_KEY = "0x4AAAAAAGhCYzO3hNJiPzoI"

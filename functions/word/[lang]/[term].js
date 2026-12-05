@@ -71,11 +71,11 @@ export async function onRequestGet(context) {
 
   let title, description, bodyHtml, sourceWord, jsonLd = [];
   if (found) {
-    let firstDef;
-    ({ html: bodyHtml, sourceWord, firstDef } = renderWordDetailHtml(data, lang));
+    let extra;
+    ({ html: bodyHtml, sourceWord, extra } = renderWordDetailHtml(data, lang));
     const translations = translationsOf(data.results, lang);
     title = buildTitle(sourceWord, lang, translations);
-    description = buildDescription(sourceWord, lang, translations, firstDef);
+    description = buildDescription(sourceWord, lang, translations, extra);
     jsonLd = [
       {
         '@context': 'https://schema.org',
@@ -83,7 +83,7 @@ export async function onRequestGet(context) {
         name: sourceWord,
         url: wordUrl,
         inLanguage: lang,
-        description: firstDef || description,
+        description,
         inDefinedTermSet: { '@type': 'DefinedTermSet', name: SITE_NAME, url: pageUrl.origin + '/' },
       },
       {

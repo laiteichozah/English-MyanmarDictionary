@@ -1,14 +1,15 @@
 /**
- * Sitemap index at /sitemap.xml: the static pages (/sitemap-pages.xml) plus one /sitemap/<lang>/<page> per chunk of 45,000
- * headwords in each language, sized from a cheap total-count probe against the API's /api/sitemap-words endpoint.
+ * Sitemap index at /sitemap.xml: the static pages (/sitemap-pages.xml) plus one /sitemap/<lang>/<page> per chunk of 5,000
+ * entries in each language. The number of chunks comes from the API's /api/list, whose answer carries the total (asking for a
+ * page past the end costs two reads and returns no words).
  */
 import { apiBase, notConfigured } from './_lib/config.js';
 
-const SITEMAP_PAGE_SIZE = 45000;
+export const SITEMAP_PAGE_SIZE = 5000;
 
 async function countFor(base, lang) {
   try {
-    const res = await fetch(`${base}/api/sitemap-words?lang=${lang}&offset=0&limit=1`);
+    const res = await fetch(`${base}/api/list?lang=${lang}&page=100000`);
     if (!res.ok) return 0;
     return (await res.json()).total || 0;
   } catch (_) {

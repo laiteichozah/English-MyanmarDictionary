@@ -49,7 +49,7 @@ const ctx = (url, params = {}, env = { API_BASE: 'https://api.test', ASSETS: ass
 // ───────────────────────────── the static pages ─────────────────────────────
 
 test('every page is a complete HTML document with its own title and description', () => {
-  assert.deepEqual(pages.sort(), ['404.html', 'about.html', 'feedback.html', 'index.html', 'links-disclaimer.html', 'privacy.html', 'terms.html']);
+  assert.deepEqual(pages.sort(), ['404.html', 'about.html', 'feedback.html', 'index.html', 'links-disclaimer.html', 'phrasebook.html', 'privacy.html', 'terms.html']);
   const titles = new Set();
   for (const p of pages) {
     const html = read(p);
@@ -104,7 +104,7 @@ test('the head of every page applies the saved look with the same storage keys a
 });
 
 test('the scripts parse, and every element script.js looks up exists in index.html', () => {
-  for (const f of ['script.js', 'chrome.js', 'config.js']) assert.doesNotThrow(() => new Function(read(f)), f);
+  for (const f of ['script.js', 'chrome.js', 'config.js', 'phrasebook.js']) assert.doesNotThrow(() => new Function(read(f)), f);
   const index = read('index.html');
   const created = new Set(['detail-back']);                               // elements script.js draws itself
   const ids = new Set([...read('script.js').matchAll(/getElementById\('([^']+)'\)/g)].map((m) => m[1]).filter((id) => !created.has(id)));
@@ -117,9 +117,10 @@ test('every class the scripts and the server render is styled', () => {
   const css = read('style.css');
   const defined = new Set([...css.matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
   // hooks that only scripts look for (no style of their own)
-  const hooks = new Set(['dict-word-link', 'dict-entry-clickable', 'dict-header-left', 'sr-only', 'dict-ant-row', 'browse-page', 'notfound', 'bottomnav-label']);
+  const hooks = new Set(['dict-word-link', 'dict-entry-clickable', 'dict-header-left', 'sr-only', 'browse-page', 'notfound', 'bottomnav-label', 'dict-english-link', 'phrasebook-page', 'phrase-list']);
   const sources = { 'script.js': read('script.js'), 'functions/_lib/word.js': fs.readFileSync(path.join(root, 'functions/_lib/word.js'), 'utf8'),
-    'functions/_lib/browse.js': fs.readFileSync(path.join(root, 'functions/_lib/browse.js'), 'utf8'), 'index.html': read('index.html'), 'about.html': read('about.html'), '404.html': read('404.html') };
+    'functions/_lib/browse.js': fs.readFileSync(path.join(root, 'functions/_lib/browse.js'), 'utf8'), 'index.html': read('index.html'), 'about.html': read('about.html'), '404.html': read('404.html'),
+    'phrasebook.html': read('phrasebook.html'), 'phrasebook.js': read('phrasebook.js') };
   const missing = [];
   for (const [name, src] of Object.entries(sources)) {
     for (const m of src.matchAll(/class="([^"$]+)"/g)) {
@@ -137,10 +138,10 @@ test('the browser builds the same page title as the server, for both directions'
   const Config = { SITE_NAME: wordLib.SITE_NAME };
   const clientTitle = new Function('Config', `${body}; return _wordPageTitle;`)(Config);
   const cases = [
-    [[{ english_word: 'water', myanmar_word: 'ရေ', myanmar_words: ['ရေ'], meanings: [{ translations: ['ရေ'] }] }], 'en', 'water'],
-    [[{ english_word: 'teacher', myanmar_word: 'ဆရာ', myanmar_words: ['ဆရာ', 'ဆရာမ'], meanings: [{ translations: ['ဆရာ', 'ဆရာမ'] }] }], 'en', 'teacher'],
-    [[{ english_word: 'water', myanmar_word: 'ရေ' }], 'my', 'ရေ'],
-    [[{ english_word: 'mystery', myanmar_word: '', myanmar_words: [], meanings: [] }], 'en', 'mystery'],
+    [[{ word: 'water', segments: [{ headline: 'ရေ' }, { headline: 'အပင်ရေလောင်း' }] }], 'en', 'water'],
+    [[{ word: 'AIDS', segments: [{ headline: 'ရောဂါ' }] }, { word: 'aids', segments: [{ headline: 'ရောဂါ' }, { headline: 'ကူညီသည်' }] }], 'en', 'AIDS'],
+    [[{ term: 'ရေ', words: ['water', 'aqua', 'scum'] }], 'my', 'ရေ'],
+    [[{ word: 'mystery', segments: [] }], 'en', 'mystery'],
   ];
   for (const [results, lang, word] of cases) {
     assert.equal(clientTitle(results, lang, word), wordLib.buildTitle(word, lang, wordLib.translationsOf(results, lang)), `${lang} ${word}`);
@@ -154,11 +155,11 @@ test('word page: pre-rendered answer, title, canonical, JSON-LD', async () => {
   assert.equal(res.status, 200);
   const html = await res.text();
   assert.match(html, /<title>water in Myanmar: ရေ \| MyanDict English–Myanmar Dictionary<\/title>/);
-  assert.match(html, /<meta name="description" content="water in Myanmar: ရေ\. A clear liquid/);
+  assert.match(html, /<meta name="description" content="water in Myanmar: ရေ\. Pronounced \/ˈwɔːtər\/\. Myanmar meaning/);
   assert.match(html, /<link rel="canonical" href="https:\/\/site\.test\/word\/en\/water">/);
   assert.match(html, /<h1 class="dict-word dict-word-lg" lang="en">water<\/h1>/);
   assert.match(html, /<div class="dict-translation" lang="my">ရေ<\/div>/);
-  assert.match(html, /<div class="dict-example-translation" lang="my">ရေ နည်းနည်း ပေးပါ။<\/div>/);
+  assert.match(html, /<h2 class="dict-pos-heading">noun<\/h2>/);
   assert.match(html, /<span lang="en">\/ˈwɔːtər\/<\/span>/);
   assert.match(html, /<div id="results-count" class="results-meta">Definition of “water”<\/div>/);
   assert.match(html, /id="search-input"[^>]*value="water">/);
@@ -173,7 +174,8 @@ test('word page: a Myanmar word, with its direction set', async () => {
   const res = await wordFn.onRequestGet(ctx(`https://site.test/word/my/${encodeURIComponent(term)}`, { lang: 'my', term: encodeURIComponent(term) }));
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.match(html, /<title>ရေ in English: water \| /);
+  assert.match(html, /<title>ရေ in English: water, zawgyi test \| /);
+  assert.match(html, /<a class="dict-english-link" href="\/word\/en\/water">water<\/a>/);
   assert.match(html, /<h1 class="dict-word dict-word-lg" lang="my">ရေ<\/h1>/);
   assert.match(html, /class="lang-btn active" data-lang="my" aria-pressed="true"/);
   assert.match(html, /class="lang-btn" data-lang="en" aria-pressed="false"/);
@@ -184,8 +186,8 @@ test('word page: phrases, several senses, several parts of speech', async () => 
   const phrase = await (await wordFn.onRequestGet(ctx('https://site.test/word/en/good%20morning', { lang: 'en', term: 'good%20morning' }))).text();
   assert.match(phrase, /good morning in Myanmar: မင်္ဂလာနံနက်ခင်းပါ/);
   const rice = await (await wordFn.onRequestGet(ctx('https://site.test/word/en/rice', { lang: 'en', term: 'rice' }))).text();
-  assert.match(rice, /<ol class="dict-meaning-list">/);
-  assert.match(rice, /dict-meaning-target-word" lang="my">ဆန်</);
+  assert.match(rice, /<div class="dict-translation" lang="my">ဆန်<\/div>/);
+  assert.match(rice, /<div class="dict-definition" lang="my">ဆန်။ ထမင်း။<\/div>/);        // the whole Myanmar text, as it says more than the headline
   const work = await (await wordFn.onRequestGet(ctx('https://site.test/word/en/work', { lang: 'en', term: 'work' }))).text();
   assert.ok(work.indexOf('>noun<') < work.indexOf('>verb<'));
 });
@@ -266,7 +268,6 @@ test('sitemaps: index, static pages and word chunks', async () => {
 
   const chunk = await (await sitemapChunk.onRequestGet(ctx('https://site.test/sitemap/my/1', { lang: 'my', page: '1' }))).text();
   assert.match(chunk, /<loc>https:\/\/site\.test\/word\/my\/%E1%80/);
-  assert.match(chunk, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
   assert.equal((await sitemapChunk.onRequestGet(ctx('https://site.test/sitemap/xx/1', { lang: 'xx', page: '1' }))).status, 404);
   assert.equal((await sitemapChunk.onRequestGet(ctx('https://site.test/sitemap/en/0', { lang: 'en', page: '0' }))).status, 404);
 });

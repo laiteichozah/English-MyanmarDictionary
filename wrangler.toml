@@ -1,0 +1,12 @@
+# The website: a Cloudflare Pages project (static files in dictionary/, Pages Functions in functions/).
+# Deploy from THIS directory:  npx --prefix worker wrangler pages deploy      (the API Worker is deployed from worker/)
+# A Pages config cannot name the account; if the login can see several, set CLOUDFLARE_ACCOUNT_ID (32f324d2be7cb653172aa757d67197eb).
+name = "myandict"
+pages_build_output_dir = "./dictionary"
+compatibility_date = "2024-12-01"
+
+[vars]
+# The deployed API Worker, called by the Pages Functions (word pages, A–Z lists, sitemaps). Use its workers.dev address, not a
+# hostname of the same zone as the site: a Pages Function cannot fetch a Worker of its own zone by hostname (error 1042).
+# dictionary/config.js holds the same address for the browser.
+API_BASE = "https://myandict-api.english-myanmar-dictionary-worker.workers.dev"

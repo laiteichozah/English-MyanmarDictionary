@@ -2085,3 +2085,21 @@ kbd {
 /* A note on how a word is used (register, who says it): small and quiet, under the definition */
 .dict-usage-note { margin-top: 8px; font-size: 13.5px; font-style: italic; color: var(--text-2); line-height: 1.9; }
 .dict-usage-note::before { content: "\2139\00a0\00a0"; font-style: normal; color: var(--gold); }
+
+/* ================================================================
+   PHRASEBOOK (phrasebook.html)
+   ================================================================ */
+.phrase-categories { margin: 22px 0 8px; }
+.phrase-category { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.phrase-category .promo-card-desc { margin-top: 2px; }
+.phrase-title-my { font-size: 17px; color: var(--text-2); margin: -4px 0 8px; }
+.phrase-items { list-style: none; margin: 14px 0 0; padding: 0; }
+.phrase-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 14px 2px; border-top: 1px solid var(--border-light); }
+.phrase-en { font-family: var(--font-serif); font-size: 18.5px; font-weight: 600; color: var(--text); line-height: 1.45; }
+.phrase-my { margin-top: 2px; font-size: 16.5px; color: var(--accent); }
+.phrase-speak {
+  flex: none; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%;
+  background: var(--accent-container); color: var(--on-accent-container); transition: background var(--transition), color var(--transition);
+}
+.phrase-speak:hover { background: var(--accent); color: var(--on-accent); }
+.phrase-text { flex: 1; min-width: 0; }

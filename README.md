@@ -4,13 +4,13 @@ A fast, offline-capable English ⇄ Myanmar dictionary: plain HTML/CSS/JS in the
 database behind it, and Cloudflare Pages Functions that pre-render every word page for search engines.
 
 It follows the structure and design of the English ⇄ Mara dictionary (`EngMaraDictionary`): the same three parts, the same
-glass-card look and six colour themes (light and dark), the same word-page / browse / sitemap design. Where Myanmar needed
-something different, it is called out below.
+glass-card look and six colour themes (light and dark), the same word-page / browse / sitemap design. Where Myanmar or the
+data needed something different, it is called out below.
 
-> **Before you publish:** the 184 sample entries in `worker/data/sample-words.jsonl` were written to make the dictionary work
-> end to end. Their Myanmar translations and example sentences have **not** been reviewed by a second native speaker. Have them
-> reviewed (or replace them with your own data) before the site goes public. Likewise read `privacy.html`, `terms.html` and
-> `links-disclaimer.html`: they describe what the code actually does, but they name no operator, contact or jurisdiction.
+The data is a Myanmar dictionary database (`worker/migrations/myandict.sqlite`, **never committed**: see `.gitignore`):
+about **56,600 English words and phrases**, each with its Myanmar meaning for every part of speech and its IPA, plus a
+**phrasebook** of 690 sentences. Searching works both ways: English → Myanmar, and Myanmar → English through an index of the
+Myanmar terms found in the definitions (88,000 of them).
 
 ---
 
@@ -19,13 +19,13 @@ something different, it is called out below.
 ```
 English-MyanmarDictionary/
 ├── dictionary/                  ← the website (static HTML/CSS/JS, served by Cloudflare Pages)
-│   ├── index.html               ← search app: hero, search, A–Z browser, word of the day, suggest form
-│   ├── script.js                ← search, autocomplete, word page, browse, offline cache, suggest form (home page only)
+│   ├── index.html  script.js    ← search app: search, autocomplete, word page, A–Z browser, word of the day, suggest form
+│   ├── phrasebook.html  phrasebook.js   ← the phrasebook: categories, then the sentences of one
+│   ├── about.html  feedback.html  privacy.html  terms.html  links-disclaimer.html  404.html
 │   ├── chrome.js                ← every page: dark mode, colour theme, appearance panel
 │   ├── config.js                ← the ONE place the API address is written down
-│   ├── style.css                ← design system (tokens, six themes, Myanmar script rules at the end)
-│   ├── about.html  feedback.html  privacy.html  terms.html  links-disclaimer.html  404.html
-│   ├── favicon_light.svg  favicon_dark.svg  robots.txt  _headers
+│   ├── style.css                ← design system (tokens, six themes, Myanmar script rules, phrasebook)
+│   └── favicon_*.svg  robots.txt  _headers
 │
 ├── functions/                   ← Cloudflare Pages Functions (server-side, for search engines and crawlers)
 │   ├── word/[lang]/[term].js    ← /word/<en|my>/<word>: index.html + the word pre-rendered, title, canonical, JSON-LD
@@ -33,42 +33,80 @@ English-MyanmarDictionary/
 │   ├── sitemap.xml.js, sitemap-pages.xml.js, sitemap/[lang]/[page].js
 │   └── _lib/                    ← word.js (titles, markup), browse.js, config.js (API_BASE)
 │
-├── worker/                      ← the API (Cloudflare Worker + D1)
+├── worker/                      ← the API (Cloudflare Worker + D1) and the data tools
 │   ├── src/worker.js            ← routes, validation, Turnstile, CORS
 │   ├── src/queries.mjs          ← all SQL
-│   ├── src/lib.mjs              ← pure helpers (normalisation, ranking, validation)
-│   ├── migrations/              ← 0001_core.sql (dictionary), 0002_community.sql (suggestions, feedback, rate limits)
-│   ├── data/sample-words.jsonl  ← the sample data, one English entry (word + part of speech) per line
-│   ├── seed.sql                 ← generated from the data file by scripts/build-seed.mjs
-│   ├── test/                    ← node:test suites (see "Tests")
+│   ├── src/definition.mjs       ← reads the part-of-speech tags in a definition; finds the Myanmar search terms
+│   ├── src/lib.mjs              ← normalisation, validation, helpers
+│   ├── migrations/              ← 0001/0002 (the first, sample-data tables + visitors' messages), 0003 (the dictionary)
+│   ├── scripts/                 ← import-source.mjs (source database → SQL chunks), load-chunks.mjs (chunks → D1)
+│   ├── test/                    ← node:test suites, with a small fixture that goes through the real importer
 │   └── wrangler.toml  package.json  .dev.vars.example
+├── wrangler.toml                ← the Pages project (output directory, API_BASE)
 └── README.md
 ```
 
-Not part of this version (the Mara dictionary has them): the admin dashboard with logins and an editorial workflow, the
-offline snapshot for the Android app, "Help translate", credits. Suggestions and feedback are stored in D1 (see
-[Reviewing what visitors send](#reviewing-what-visitors-send)); the dictionary itself is edited by changing the data file or
-the database directly.
+Not part of this version (the Mara dictionary has them): an admin dashboard with logins, the offline snapshot for the Android
+app, "Help translate", credits. Suggestions and feedback are stored in D1 (see [Reviewing what visitors send](#reviewing-what-visitors-send)).
 
-## How Myanmar is handled
+## The data
 
-- **Direction codes:** `en` = English → Myanmar, `my` = Myanmar → English (the Mara dictionary uses `mrh`). A word's address is
-  `/word/en/water` or `/word/my/ရေ`.
-- **Unicode only.** Text is Unicode Myanmar, not Zawgyi. The About page says so.
-- **Fonts and line height.** Burmese stacks marks above and below the line, so Myanmar text is marked `lang="my"` everywhere
-  and `style.css` (last section) gives it Noto Sans Myanmar, a taller line, no italics and no letter-spacing. The base font
-  stacks also end in Noto Sans Myanmar, so a Burmese word inside an English sentence (a usage note) still renders properly.
-- **Invisible characters.** Chat apps and some keyboards put a zero-width space (U+200B) between Burmese words. The browser and
-  the API both strip U+200B/C/D, U+2060 and U+FEFF and normalise to NFC, so a pasted word still matches.
-- **Search.** English uses a full-text prefix index (every word of the query must start a word of the headword). Burmese has no
-  spaces and SQLite's tokenizer splits it at vowel signs, so Myanmar is searched by *prefix* on an index range scan, and, only if
-  there is room left, by *any part of the word*.
-- **A–Z.** English A–Z; Myanmar by the 33 consonants plus အ ဥ ဧ ဩ. Words sort by code point, which for Burmese follows the
-  traditional consonant order.
-- **Known limitation:** Burmese can be typed with different orders of the same marks (for example, vowel and medial signs).
-  Only the invisible characters and NFC are normalised; reordering marks is not attempted. A word typed in an unusual order may
-  not match until the data or the input is normalised further.
-- **Listen:** English words are read by the browser's speech engine; the Myanmar button is shown as "coming soon".
+**What is used.** The source database has these readable tables, and they are all used:
+
+| Source table | Becomes | Notes |
+|---|---|---|
+| `myandict_content` (64,000 rows) | `dict_words` (56,600) | headword, Myanmar definition with tags like `(n) … (v) …`, IPA |
+| (the definitions) | `dict_terms` (88,000) | the Myanmar terms a definition is made of, for Myanmar → English search |
+| `e_category`, `e_sentence` | `phrase_categories` (23), `phrases` (690) | the phrasebook |
+
+**What is not used.** `myandict_detail` (21,000 rows) is **encrypted** by the application the database came from; it is not read
+and nothing here tries to. 7,300 entries have an empty definition (their content was probably in the encrypted part) and are left
+out, as are two fragments (`_natured`). The importer reports every count.
+
+**Zawgyi.** About 470 texts (all category names, 409 phrasebook sentences, 42 definitions) are in the old Zawgyi encoding, which
+shows as garbage on current phones. The importer converts them to Unicode with `myanmar-tools` (detects) and `rabbit-node`
+(converts), both dev dependencies: `npm install --save-dev myanmar-tools rabbit-node`. Without them the importer stops (or, with
+`--allow-missing-zawgyi-tools`, leaves those texts out; a phrasebook with no category names is then empty).
+
+**How a definition is read** (`src/definition.mjs`). A word's whole entry is one text: `(n) ရေ။(ပင်လယ်၊မြစ်)ရေပြင်။ရေထု။ (v) အပင်ရေလောင်း`.
+It is split at the tags into one meaning per part of speech: noun, verb, adjective … ; forms of a word (`v[pp]` past participle,
+`n[pl]` plural, `Adj[sup]` superlative …) are marked as forms; notes like `(Brit )` or `(medical)` become labels; the first short
+Myanmar piece is the headline shown in large type. Nothing of this is stored: it is read from the text each time a word is shown.
+
+## Designed for D1's free plan
+
+D1's free plan allows **100,000 row writes and 5,000,000 row reads a day**, counts every index entry as a write, and a Worker gets
+about 10 ms of CPU per request. So:
+
+- Every table is `WITHOUT ROWID`: the primary key is the table, so a row costs one write and there is no second index. There is no
+  full-text index; search is a prefix range scan (`go` finds `go`, `go ahead`, `go away`, `goal` …, in order).
+- Nothing is counted by scanning. The statistics, the number of words per letter and where each page of the A–Z lists starts
+  (`dict_guides`) are computed when the data is imported and stored (`dict_meta`, `dict_guides`), so a page of the A–Z lists is an
+  index seek, however far into the alphabet. The word of the day is picked from a stored list of 365.
+- `test/api.test.mjs` runs `EXPLAIN QUERY PLAN` on every hot query and fails if one scans a table.
+- Loading everything is about **146,000 row writes**: 1.6 days at 90,000 a day. `scripts/load-chunks.mjs` loads chunk by chunk
+  within a budget, remembers what is loaded, and carries on the next day. On Workers Paid, one run does it all.
+
+If the plan is upgraded later nothing needs to change except the load command.
+
+## Moving to the real data
+
+The live site was first deployed with a 184-word sample. The new Worker and website read the new `dict_*` tables, so the move is:
+
+```bash
+cd worker
+npm install --save-dev myanmar-tools rabbit-node       # once, for the Zawgyi texts
+npm run import                                         # source database → data/build/*.sql (about 15 MB) and manifest.json
+npx wrangler d1 migrations apply myandict --remote     # creates the dict_* tables next to the old ones (0003); the live site is unaffected
+npm run db:load:remote                                 # loads up to 90,000 row writes, then stops
+npm run db:load:remote                                 # … run it again after 00:00 UTC, until it says "All chunks are loaded"
+```
+
+Then, **once everything is loaded**, switch over: `npm run deploy` (the new Worker), and from the project root
+`npx --prefix worker wrangler pages deploy` (the new website); and remove the old tables with a new migration `0004` that
+drops the tables of `0001` (`languages … entries_fts`). Until the deploy the old site keeps answering from the old tables.
+
+`npm run db:load:local` loads the same chunks into the local development database.
 
 ## Local development
 
@@ -78,55 +116,62 @@ Requires Node.js 22+ (the tests use Node's built-in SQLite).
 cd worker
 npm install
 cp .dev.vars.example .dev.vars        # Cloudflare's always-passing Turnstile test keys
-npm run db:migrate:local              # creates the tables in a local D1
-npm run db:seed:local                 # loads the sample words (an EMPTY database only)
+npm run db:migrate:local              # the tables, in a local D1
+npm run import && npm run db:load:local   # the data (needs the source database and the Zawgyi packages)
 npm run dev                           # the API at http://localhost:8787
 ```
 
-Then, in another terminal, serve the site. `dictionary/config.js` finds the API at `localhost:8787` by itself:
+Then serve the site (`dictionary/config.js` finds the API at `localhost:8787` by itself):
 
 ```bash
-cd dictionary
-npx serve .                           # http://localhost:3000
+cd dictionary && npx serve .          # http://localhost:3000
 ```
 
-To run the Pages Functions too (word pages, browse pages, sitemaps), from the project root:
+To run the Pages Functions too (word pages, A–Z pages, sitemaps), from the project root:
+`npx wrangler pages dev dictionary --binding API_BASE=http://localhost:8787`.
 
-```bash
-npx wrangler pages dev dictionary --binding API_BASE=http://localhost:8787
-```
+## How Myanmar is handled
 
-### Editing the data
-
-Edit `worker/data/sample-words.jsonl`, then `npm run seed:build` (regenerates `seed.sql`; `npm test` fails until you do).
-One line is one English entry — a word and a part of speech:
-
-```json
-{"w":"work","pos":"verb","ipa":"wɜːrk","m":[{"d":"To do a job or a task.","my":["အလုပ်လုပ်"],"n":"usage note","ex":[["Father works in an office.","အဖေက ရုံးမှာ အလုပ်လုပ်တယ်။"]]}]}
-```
-
-Every Myanmar word of an entry also becomes a Myanmar entry of the same concept, so it can be looked up. The seed uses fixed ids:
-load it only into an empty database. For real data, write your own import against the schema in `migrations/0001_core.sql`
-(`concepts` → `entries` → `meanings` → `translations` / `examples`), and set `status = 'approved'` on what may be shown.
+- **Direction codes:** `en` = English → Myanmar, `my` = Myanmar → English. A word's address is `/word/en/water` or `/word/my/ရေ`.
+- **Unicode only.** The source's Zawgyi texts are converted at import. The About page tells visitors the site is Unicode.
+- **Fonts and line height.** Burmese stacks marks above and below the line, so Myanmar text is marked `lang="my"` everywhere and
+  `style.css` gives it Noto Sans Myanmar, a taller line, no italics and no letter-spacing.
+- **Invisible characters.** Chat apps and some keyboards put a zero-width space (U+200B) between Burmese words. The browser, the
+  API and the importer strip U+200B/C/D, U+2060 and U+FEFF and normalise to NFC.
+- **Myanmar → English** looks the typed text up as a Myanmar term *or the start of one* (`သွား` finds `သွားသည်`, the term of "go").
+  The terms are the pieces of every definition between `။`, `၊` and spaces that are entirely Myanmar and 2–24 letters long. A term
+  lists the English words it is a meaning of: the words for which it is the *first* meaning come first, then shorter words.
+- **A–Z.** English A–Z; Myanmar by the 33 consonants plus အ ဥ ဧ ဩ. Terms sort by code point, which for Burmese follows the
+  traditional consonant order.
+- **Known limits.** Burmese can be typed with different orders of the same marks; only invisible characters and NFC are
+  normalised, so a word typed in an unusual order may not match. A term in the middle of a longer one is not found (only
+  prefixes are: a middle-of-word search would read every row, which the free plan cannot afford).
 
 ## Deployment
 
-1. **Database.** `cd worker && npx wrangler d1 create myandict`, paste the `database_id` into `wrangler.toml`, then
-   `npm run db:migrate:remote` and (empty database only) `npm run db:seed:remote`.
-2. **Turnstile.** Create a Turnstile widget in the Cloudflare dashboard. `npx wrangler secret put TURNSTILE_SECRET`, and set the
-   public `TURNSTILE_SITE_KEY` as a variable of the Worker. `npx wrangler secret put RATE_LIMIT_SALT` with any long random
-   string (it salts the hash of visitors' IP addresses).
-3. **Worker.** `npm run deploy` → `https://myandict-api.<account>.workers.dev`. Optionally give it a hostname in `wrangler.toml`
-   (`routes`), but keep `workers_dev = true` (see the comment there).
-4. **Website.** Create a Pages project from `dictionary/` (build command: none; output directory: `dictionary`; the
-   `functions/` folder is picked up from the project root). In its settings add the variable `API_BASE` = the Worker address
-   from step 3.
-5. **Point the browser at the API.** Put that same address in `dictionary/config.js` (production branch).
-6. **Domain.** Set your domain in `dictionary/robots.txt` (the `Sitemap:` line) before launch. Then in Google Search Console add the
-   site, submit `sitemap.xml` and request indexing for a few word pages.
+**Currently live** (Cloudflare account *Beilaiteichozah's Account*): the website at `https://myandict.pages.dev`, the API at
+`https://myandict-api.english-myanmar-dictionary-worker.workers.dev`, the D1 database `myandict`. If your login can see more
+than one Cloudflare account, set `CLOUDFLARE_ACCOUNT_ID=32f324d2be7cb653172aa757d67197eb` for the commands below
+(`worker/wrangler.toml` names it already; the Pages config cannot).
 
-Pre-launch checklist: sample data reviewed · `config.js` and `API_BASE` set · Turnstile keys set · `robots.txt` sitemap line ·
-legal pages checked · a different brand name, if you do not want "MyanDict" (search the project for `MyanDict`: it is in every page, in `script.js` and in `functions/_lib/`).
+1. **Database.** `cd worker && npx wrangler d1 create myandict`, paste the `database_id` into `wrangler.toml`, then
+   `npm run db:migrate:remote` and load the data ([Moving to the real data](#moving-to-the-real-data)).
+2. **Worker.** `npm run deploy` (in `worker/`). The first deploy of an account registers its workers.dev subdomain; the address
+   is printed. Optionally give the Worker a hostname in `wrangler.toml` (`routes`), but keep `workers_dev = true`.
+3. **Secrets.** `npx wrangler secret put RATE_LIMIT_SALT` with any long random string (it salts the hash of visitors' IP addresses).
+4. **Turnstile** (the suggestion and feedback forms need it). In the Cloudflare dashboard, *Turnstile → Add widget*, with the
+   hostname of the site. Set the secret **with the value on its own line**: `npx wrangler secret put TURNSTILE_SECRET`, and paste
+   the key when asked (not after the name). Put the public site key in `worker/wrangler.toml` as `[vars] TURNSTILE_SITE_KEY`, and
+   deploy the Worker again. If a Turnstile widget shows error 110200, the widget's *Hostnames* list lacks the site's hostname.
+5. **Website.** From the project root: `npx --prefix worker wrangler pages deploy` (the root `wrangler.toml` holds the output
+   directory and `API_BASE`). First time: `npx --prefix worker wrangler pages project create myandict --production-branch main`.
+6. **Point the browser at the API.** The same Worker address is in `dictionary/config.js`; keep it and `API_BASE` equal.
+7. **Domain.** With your own domain, add it to the Pages project and to the Turnstile widget's hostnames, change the `Sitemap:` line
+   of `dictionary/robots.txt`, and in Google Search Console add the site, submit `sitemap.xml` and request indexing.
+
+Pre-launch checklist: the real data loaded and spot-checked by a Myanmar speaker · Turnstile working (send yourself a test
+message from the Feedback page) · legal pages checked · a different brand name, if you do not want "MyanDict" (search the
+project for `MyanDict`).
 
 ## Reviewing what visitors send
 
@@ -137,35 +182,34 @@ npm run db:inbox         # new suggestions
 npm run db:feedback      # new feedback
 ```
 
-To act on a suggestion, change the data (or the database), then mark the row:
+To act on a suggestion, change the data, then mark the row:
 `npx wrangler d1 execute myandict --remote --command "UPDATE suggestions SET status = 'done' WHERE id = 12"`.
 
 ## API
 
-All responses are JSON. Only `approved` entries are ever returned. `lang` is the language of the word being looked up.
+All responses are JSON. `lang` is the language of the word being looked up (`en` or `my`).
 
 | Endpoint | Parameters | Returns |
 |---|---|---|
-| `GET /api/search` | `q`, `lang`, `limit` (≤100), `offset` | `{ query, lang, count, results: [card] }`, exact word first |
-| `GET /api/suggest` | `q`, `lang` | `{ suggestions: [word, …] }` (8 headwords starting with `q`) |
+| `GET /api/search` | `q`, `lang`, `limit` (≤100) | English: `{ results: [{ word, phonetic, parts_of_speech, headline, summary }] }`; Myanmar: `{ results: [{ term, words: [...] }] }`. The exact match first |
+| `GET /api/suggest` | `q`, `lang` | `{ suggestions: [word, …] }` (8) |
 | `GET /api/nearest` | `q`, `lang`, `limit` | `{ nearest: [word, …] }` ("did you mean") |
-| `GET /api/word` | `q`, `lang` | `{ query, lang, count, results: [entry], related: [word, …] }` |
-| `GET /api/browse` | `letter`, `lang`, `page` | `{ letter, lang, page, perPage, total, totalPages, words: [{ word, part_of_speech }] }` |
+| `GET /api/word` | `q`, `lang` | English: `{ results: [{ word, docid, phonetic, segments: [{ pos, form, transitivity, labels, text, headline }] }], related: [phrases] }`; Myanmar: `{ results: [{ term, words, entries: [...] }], related: [terms] }` |
+| `GET /api/browse` | `letter`, `lang`, `page` | `{ total, totalPages, words: [{ word, part_of_speech }] }`, 30 a page |
+| `GET /api/list` | `lang`, `page`, `span` (≤25) | `{ total, words }`: `span` pages of 200, for the A–Z pages (span 25 = a sitemap chunk) |
+| `GET /api/guides` | `lang` | `{ total, pages: [{ n, first, last }] }` |
 | `GET /api/word-of-the-day` | | one card; the same word for everyone on a UTC day |
 | `GET /api/stats` | | counts for the About page |
-| `GET /api/sitemap-words` | `lang`, `offset`, `limit` | every headword with a `lastmod`, for sitemaps and the A–Z pages |
+| `GET /api/phrases/categories` | | `{ categories: [{ id, english, myanmar, count }] }` |
+| `GET /api/phrases` | `category` | `{ category, phrases: [{ id, english, myanmar }] }` |
 | `GET /api/public-config` | | `{ turnstile_site_key }` |
 | `GET /api/health` | `deep=1` also asks the database | `{ status: "ok" }`, or 503 |
 | `POST /api/suggestions` | `source_word`, `source_lang`, `suggested_definition`, optional `english_word`, `myanmar_word`, `suggested_example`, `notes`, `submitter_name`, `submitter_email`, `turnstile_token` | `201 { success, id }` |
 | `POST /api/feedback` | `subject`, `message`, optional `email`, `reply_requested`, `turnstile_token` | `201 { success, id }` |
 
-A **card** is `{ id, english_word, myanmar_word, myanmar_words: [...], part_of_speech, definition, example_sentence, example_translation }`.
-An **entry** (from `/api/word`) is a card plus `pronunciation: { ipa, audio_url, accent }` and
-`meanings: [{ part_of_speech, definition, usage_note, translations: [...], examples: [{ text, translation }], synonyms, antonyms }]`.
-In `en` mode `myanmar_words` are the translations; in `my` mode `myanmar_word` is the word that was looked up and `english_word` is
-what it translates. Errors are `{ "error": "…" }` with the usual status codes (400, 404, 405, 429 with `Retry-After`, 500, 503); the
-cause of a 500 goes to the Worker's log, never to the visitor. The two POST endpoints check the Turnstile token, then allow 5
-submissions per hour per visitor (counted under a salted hash of the IP address).
+Errors are `{ "error": "…" }` with the usual status codes (400, 404, 405, 429 with `Retry-After`, 500, 503); the cause of a 500 goes to
+the Worker's log, never to the visitor. The two POST endpoints check the Turnstile token, then allow 5 submissions per hour per
+visitor (counted under a salted hash of the IP address).
 
 ## Tests
 
@@ -173,16 +217,17 @@ submissions per hour per visitor (counted under a salted hash of the IP address)
 cd worker && npm test
 ```
 
-53 tests, no network. They run the real Worker and the real Pages Functions against an in-memory SQLite loaded with the real
-migrations and seed:
+67 tests, no network and no source database: a small fixture goes through the real importer into an in-memory SQLite loaded
+with the real migrations, and the real Worker and Pages Functions run against it.
 
-- `lib.test.mjs` — normalisation (zero-width characters), query building, edit distance on Burmese, daily word, validation
-- `api.test.mjs` — every endpoint: search ranking in both directions, FTS operators in input, homographs, rate limiting, 500s that do not leak
-- `data.test.mjs` — the data file: complete entries, Myanmar words really in Myanmar script, antonyms mutual, `seed.sql` up to date
-- `website.test.mjs` — pages and links, shared navigation/footer, element ids and CSS classes the scripts use, the word page
-  (title, canonical, 301, 404/noindex, 503, JSON-LD), browse and sitemap functions, server and browser build the same title,
-  WCAG AA contrast (4.5:1) for text, links and buttons in all 6 themes × light/dark
+- `definition.test.mjs` — reading tags, forms, labels, headlines and Myanmar terms
+- `importer.test.mjs` — what is left out, sorting, Zawgyi conversion, term ranking, guides, statistics, chunk size and write counts
+- `api.test.mjs` — every endpoint, search in both directions, odd input, rate limiting, and that **no hot query scans a table**
+- `lib.test.mjs` — normalisation, edit distance on Burmese, daily word, validation
+- `website.test.mjs` — pages and links, shared navigation, ids and CSS classes the scripts use, the word page (title, canonical, 301,
+  404/noindex, 503, JSON-LD), A–Z and sitemap functions, the browser builds the same title as the server, WCAG AA contrast (4.5:1) in
+  all 6 themes × light/dark
 
 ## Licence
 
-Set one before publishing. The sample data is not licensed for reuse.
+Set one before publishing. The data's licence is the source database's; the code is yours to license.

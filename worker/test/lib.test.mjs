@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  parseLang, normalizeText, escapeLike, ftsPrefixQuery, levenshtein, nearestWords, posRank,
+  parseLang, normalizeText, escapeLike, prefixUpperBound, levenshtein, nearestWords,
   pickDailyIndex, dayNumber, secondsUntilNextDay, validateSuggestion, validateFeedback, sha256Hex,
 } from '../src/lib.mjs';
 
@@ -25,11 +25,10 @@ test('escapeLike escapes the LIKE wildcards and the escape character', () => {
   assert.equal(escapeLike('50%_off!'), '50!%!_off!!');
 });
 
-test('ftsPrefixQuery quotes every term, so operators and quotes in the input are harmless', () => {
-  assert.equal(ftsPrefixQuery('go out'), 'headword:"go"* headword:"out"*');
-  assert.equal(ftsPrefixQuery('NOT AND'), 'headword:"NOT"* headword:"AND"*');
-  assert.equal(ftsPrefixQuery('say "hi" *'), 'headword:"say"* headword:"hi"*');
-  assert.equal(ftsPrefixQuery('***'), '');
+test('prefixUpperBound ends the range of every string that starts with a prefix', () => {
+  assert.ok('go' < 'go away' && 'go away' < prefixUpperBound('go'));
+  assert.ok('go􏿿'.length > 2 && prefixUpperBound('ရေ') > 'ရေနွေးကြမ်း' && 'ရေနွေးကြမ်း' > 'ရေ');
+  assert.ok(!('gp' < prefixUpperBound('go')));
 });
 
 test('levenshtein counts code points, so a Burmese syllable is not several edits', () => {
@@ -44,12 +43,6 @@ test('nearestWords: closest first, ties alphabetical, the word itself excluded',
   // 'later' and 'wafer' are both two edits away: the tie is broken alphabetically
   assert.deepEqual(nearestWords('watr', words, 3), ['water', 'watt', 'later']);
   assert.deepEqual(nearestWords('water', ['water', 'waters'], 3), ['waters']);
-});
-
-test('posRank orders common parts of speech and puts unknown ones last', () => {
-  assert.ok(posRank('noun') < posRank('verb'));
-  assert.ok(posRank('verb') < posRank('adjective'));
-  assert.ok(posRank('particle') > posRank('number'));
 });
 
 test('the word of the day is a pure function of the date and the count', () => {

@@ -1,0 +1,1332 @@
+[
+ {
+  "docid": 100,
+  "word": "airplane",
+  "definition": "(n) လေယာဉ်ပျံ။ လေယာဉ်။",
+  "phonetic": "/ˈerpleɪn/",
+  "idm": 100
+ },
+ {
+  "docid": 101,
+  "word": "apple",
+  "definition": "(n) ပန်းသီး။",
+  "phonetic": "/ˈæpl/",
+  "idm": 101
+ },
+ {
+  "docid": 102,
+  "word": "bad",
+  "definition": "(adj) ဆိုး။",
+  "phonetic": "/bæd/",
+  "idm": 102
+ },
+ {
+  "docid": 103,
+  "word": "banana",
+  "definition": "(n) ငှက်ပျောသီး။",
+  "phonetic": "/bəˈnænə/",
+  "idm": 103
+ },
+ {
+  "docid": 104,
+  "word": "beautiful",
+  "definition": "(adj) လှ။ လှပ။",
+  "phonetic": "/ˈbjuːtɪfl/",
+  "idm": 104
+ },
+ {
+  "docid": 105,
+  "word": "begin",
+  "definition": "(v) စ။ စတင်။",
+  "phonetic": "/bɪˈɡɪn/",
+  "idm": 105
+ },
+ {
+  "docid": 106,
+  "word": "big",
+  "definition": "(adj) ကြီး။",
+  "phonetic": "/bɪɡ/",
+  "idm": 106
+ },
+ {
+  "docid": 107,
+  "word": "bird",
+  "definition": "(n) ငှက်။",
+  "phonetic": "/bɜːrd/",
+  "idm": 107
+ },
+ {
+  "docid": 108,
+  "word": "black",
+  "definition": "(adj) မည်း။ နက်။",
+  "phonetic": "/blæk/",
+  "idm": 108
+ },
+ {
+  "docid": 109,
+  "word": "blue",
+  "definition": "(adj) ပြာ။",
+  "phonetic": "/bluː/",
+  "idm": 109
+ },
+ {
+  "docid": 110,
+  "word": "boat",
+  "definition": "(n) လှေ။",
+  "phonetic": "/boʊt/",
+  "idm": 110
+ },
+ {
+  "docid": 111,
+  "word": "body",
+  "definition": "(n) ခန္ဓာကိုယ်။ ကိုယ်ခန္ဓာ။",
+  "phonetic": "/ˈbɑːdi/",
+  "idm": 111
+ },
+ {
+  "docid": 112,
+  "word": "book",
+  "definition": "(n) စာအုပ်။",
+  "phonetic": "/bʊk/",
+  "idm": 112
+ },
+ {
+  "docid": 113,
+  "word": "bread",
+  "definition": "(n) ပေါင်မုန့်။",
+  "phonetic": "/bred/",
+  "idm": 113
+ },
+ {
+  "docid": 114,
+  "word": "bridge",
+  "definition": "(n) တံတား။",
+  "phonetic": "/brɪdʒ/",
+  "idm": 114
+ },
+ {
+  "docid": 115,
+  "word": "bus",
+  "definition": "(n) ဘတ်စ်ကား။",
+  "phonetic": "/bʌs/",
+  "idm": 115
+ },
+ {
+  "docid": 116,
+  "word": "buy",
+  "definition": "(v) ဝယ်။",
+  "phonetic": "/baɪ/",
+  "idm": 116
+ },
+ {
+  "docid": 117,
+  "word": "car",
+  "definition": "(n) ကား။ မော်တော်ကား။",
+  "phonetic": "/kɑːr/",
+  "idm": 117
+ },
+ {
+  "docid": 118,
+  "word": "cat",
+  "definition": "(n) ကြောင်။",
+  "phonetic": "/kæt/",
+  "idm": 118
+ },
+ {
+  "docid": 119,
+  "word": "chair",
+  "definition": "(n) ကုလားထိုင်။",
+  "phonetic": "/tʃer/",
+  "idm": 119
+ },
+ {
+  "docid": 120,
+  "word": "chicken",
+  "definition": "(n) ကြက်။ ကြက်သား။",
+  "phonetic": "/ˈtʃɪkɪn/",
+  "idm": 120
+ },
+ {
+  "docid": 121,
+  "word": "child",
+  "definition": "(n) ကလေး။",
+  "phonetic": "/tʃaɪld/",
+  "idm": 121
+ },
+ {
+  "docid": 122,
+  "word": "city",
+  "definition": "(n) မြို့။",
+  "phonetic": "/ˈsɪti/",
+  "idm": 122
+ },
+ {
+  "docid": 123,
+  "word": "clean",
+  "definition": "(adj) သန့်ရှင်း။ သန့်။",
+  "phonetic": "/kliːn/",
+  "idm": 123
+ },
+ {
+  "docid": 124,
+  "word": "close",
+  "definition": "(v) ပိတ်။",
+  "phonetic": "/kloʊz/",
+  "idm": 124
+ },
+ {
+  "docid": 125,
+  "word": "coffee",
+  "definition": "(n) ကော်ဖီ။",
+  "phonetic": "/ˈkɔːfi/",
+  "idm": 125
+ },
+ {
+  "docid": 126,
+  "word": "cold",
+  "definition": "(adj) အေး။ ချမ်း။",
+  "phonetic": "/koʊld/",
+  "idm": 126
+ },
+ {
+  "docid": 127,
+  "word": "come",
+  "definition": "(v) လာ။",
+  "phonetic": "/kʌm/",
+  "idm": 127
+ },
+ {
+  "docid": 128,
+  "word": "country",
+  "definition": "(n) နိုင်ငံ။",
+  "phonetic": "/ˈkʌntri/",
+  "idm": 128
+ },
+ {
+  "docid": 129,
+  "word": "day",
+  "definition": "(n) နေ့။",
+  "phonetic": "/deɪ/",
+  "idm": 129
+ },
+ {
+  "docid": 130,
+  "word": "die",
+  "definition": "(v) သေ။",
+  "phonetic": "/daɪ/",
+  "idm": 130
+ },
+ {
+  "docid": 131,
+  "word": "difficult",
+  "definition": "(adj) ခက်။",
+  "phonetic": "/ˈdɪfɪkəlt/",
+  "idm": 131
+ },
+ {
+  "docid": 132,
+  "word": "dog",
+  "definition": "(n) ခွေး။",
+  "phonetic": "/dɔːɡ/",
+  "idm": 132
+ },
+ {
+  "docid": 133,
+  "word": "door",
+  "definition": "(n) တံခါး။",
+  "phonetic": "/dɔːr/",
+  "idm": 133
+ },
+ {
+  "docid": 134,
+  "word": "drink",
+  "definition": "(v) သောက်။",
+  "phonetic": "/drɪŋk/",
+  "idm": 134
+ },
+ {
+  "docid": 135,
+  "word": "easy",
+  "definition": "(adj) လွယ်။",
+  "phonetic": "/ˈiːzi/",
+  "idm": 135
+ },
+ {
+  "docid": 136,
+  "word": "eat",
+  "definition": "(v) စား။",
+  "phonetic": "/iːt/",
+  "idm": 136
+ },
+ {
+  "docid": 137,
+  "word": "egg",
+  "definition": "(n) ဥ။ ကြက်ဥ။",
+  "phonetic": "/eɡ/",
+  "idm": 137
+ },
+ {
+  "docid": 138,
+  "word": "eight",
+  "definition": "(n) ရှစ်။",
+  "phonetic": "/eɪt/",
+  "idm": 138
+ },
+ {
+  "docid": 139,
+  "word": "elephant",
+  "definition": "(n) ဆင်။",
+  "phonetic": "/ˈelɪfənt/",
+  "idm": 139
+ },
+ {
+  "docid": 140,
+  "word": "eye",
+  "definition": "(n) မျက်စိ။ မျက်လုံး။",
+  "phonetic": "/aɪ/",
+  "idm": 140
+ },
+ {
+  "docid": 141,
+  "word": "family",
+  "definition": "(n) မိသားစု။",
+  "phonetic": "/ˈfæməli/",
+  "idm": 141
+ },
+ {
+  "docid": 142,
+  "word": "fast",
+  "definition": "(adj) မြန်။",
+  "phonetic": "/fæst/",
+  "idm": 142
+ },
+ {
+  "docid": 143,
+  "word": "father",
+  "definition": "(n) အဖေ။ ဖခင်။",
+  "phonetic": "/ˈfɑːðər/",
+  "idm": 143
+ },
+ {
+  "docid": 144,
+  "word": "few",
+  "definition": "(adj) နည်း။",
+  "phonetic": "/fjuː/",
+  "idm": 144
+ },
+ {
+  "docid": 145,
+  "word": "fire",
+  "definition": "(n) မီး။",
+  "phonetic": "/ˈfaɪər/",
+  "idm": 145
+ },
+ {
+  "docid": 146,
+  "word": "fish",
+  "definition": "(n) ငါး။",
+  "phonetic": "/fɪʃ/",
+  "idm": 146
+ },
+ {
+  "docid": 147,
+  "word": "five",
+  "definition": "(n) ငါး။",
+  "phonetic": "/faɪv/",
+  "idm": 147
+ },
+ {
+  "docid": 148,
+  "word": "flower",
+  "definition": "(n) ပန်း။",
+  "phonetic": "/ˈflaʊər/",
+  "idm": 148
+ },
+ {
+  "docid": 149,
+  "word": "food",
+  "definition": "(n) အစားအစာ။ အစားအသောက်။",
+  "phonetic": "/fuːd/",
+  "idm": 149
+ },
+ {
+  "docid": 150,
+  "word": "four",
+  "definition": "(n) လေး။",
+  "phonetic": "/fɔːr/",
+  "idm": 150
+ },
+ {
+  "docid": 151,
+  "word": "friend",
+  "definition": "(n) သူငယ်ချင်း။ မိတ်ဆွေ။",
+  "phonetic": "/frend/",
+  "idm": 151
+ },
+ {
+  "docid": 152,
+  "word": "give",
+  "definition": "(v) ပေး။",
+  "phonetic": "/ɡɪv/",
+  "idm": 152
+ },
+ {
+  "docid": 153,
+  "word": "go",
+  "definition": "(v) သွား။",
+  "phonetic": "/ɡoʊ/",
+  "idm": 153
+ },
+ {
+  "docid": 154,
+  "word": "good",
+  "definition": "(adj) ကောင်း။",
+  "phonetic": "/ɡʊd/",
+  "idm": 154
+ },
+ {
+  "docid": 155,
+  "word": "good morning",
+  "definition": "(idm) မင်္ဂလာနံနက်ခင်းပါ။",
+  "phonetic": "",
+  "idm": 155
+ },
+ {
+  "docid": 156,
+  "word": "good night",
+  "definition": "(idm) ညအိပ်ကောင်းပါစေ။",
+  "phonetic": "",
+  "idm": 156
+ },
+ {
+  "docid": 157,
+  "word": "green",
+  "definition": "(adj) စိမ်း။",
+  "phonetic": "/ɡriːn/",
+  "idm": 157
+ },
+ {
+  "docid": 158,
+  "word": "hand",
+  "definition": "(n) လက်။",
+  "phonetic": "/hænd/",
+  "idm": 158
+ },
+ {
+  "docid": 159,
+  "word": "happy",
+  "definition": "(adj) ပျော်ရွှင်။ ပျော်။",
+  "phonetic": "/ˈhæpi/",
+  "idm": 159
+ },
+ {
+  "docid": 160,
+  "word": "he",
+  "definition": "(pron) သူ။",
+  "phonetic": "/hiː/",
+  "idm": 160
+ },
+ {
+  "docid": 161,
+  "word": "head",
+  "definition": "(n) ခေါင်း။",
+  "phonetic": "/hed/",
+  "idm": 161
+ },
+ {
+  "docid": 162,
+  "word": "hear",
+  "definition": "(v) ကြား။",
+  "phonetic": "/hɪr/",
+  "idm": 162
+ },
+ {
+  "docid": 163,
+  "word": "heart",
+  "definition": "(n) နှလုံး။ နှလုံးသား။ စိတ်။",
+  "phonetic": "/hɑːrt/",
+  "idm": 163
+ },
+ {
+  "docid": 164,
+  "word": "hello",
+  "definition": "(interj) မင်္ဂလာပါ။",
+  "phonetic": "/həˈloʊ/",
+  "idm": 164
+ },
+ {
+  "docid": 165,
+  "word": "help",
+  "definition": "(v) ကူညီ။ (n) အကူအညီ။",
+  "phonetic": "/help/",
+  "idm": 165
+ },
+ {
+  "docid": 166,
+  "word": "high",
+  "definition": "(adj) မြင့်။",
+  "phonetic": "/haɪ/",
+  "idm": 166
+ },
+ {
+  "docid": 167,
+  "word": "hospital",
+  "definition": "(n) ဆေးရုံ။",
+  "phonetic": "/ˈhɑːspɪtl/",
+  "idm": 167
+ },
+ {
+  "docid": 168,
+  "word": "hot",
+  "definition": "(adj) ပူ။",
+  "phonetic": "/hɑːt/",
+  "idm": 168
+ },
+ {
+  "docid": 169,
+  "word": "hour",
+  "definition": "(n) နာရီ။",
+  "phonetic": "/ˈaʊər/",
+  "idm": 169
+ },
+ {
+  "docid": 170,
+  "word": "house",
+  "definition": "(n) အိမ်။",
+  "phonetic": "/haʊs/",
+  "idm": 170
+ },
+ {
+  "docid": 171,
+  "word": "how",
+  "definition": "(adv) ဘယ်လို။",
+  "phonetic": "/haʊ/",
+  "idm": 171
+ },
+ {
+  "docid": 172,
+  "word": "how are you",
+  "definition": "(idm) နေကောင်းလား။",
+  "phonetic": "",
+  "idm": 172
+ },
+ {
+  "docid": 173,
+  "word": "I",
+  "definition": "(pron) ကျွန်တော်။ ကျွန်မ။",
+  "phonetic": "/aɪ/",
+  "idm": 173
+ },
+ {
+  "docid": 174,
+  "word": "know",
+  "definition": "(v) သိ။",
+  "phonetic": "/noʊ/",
+  "idm": 174
+ },
+ {
+  "docid": 175,
+  "word": "learn",
+  "definition": "(v) သင်ယူ။ လေ့လာ။",
+  "phonetic": "/lɜːrn/",
+  "idm": 175
+ },
+ {
+  "docid": 176,
+  "word": "like",
+  "definition": "(v) ကြိုက်။ နှစ်သက်။",
+  "phonetic": "/laɪk/",
+  "idm": 176
+ },
+ {
+  "docid": 177,
+  "word": "live",
+  "definition": "(v) နေထိုင်။ နေ။",
+  "phonetic": "/lɪv/",
+  "idm": 177
+ },
+ {
+  "docid": 178,
+  "word": "long",
+  "definition": "(adj) ရှည်။",
+  "phonetic": "/lɔːŋ/",
+  "idm": 178
+ },
+ {
+  "docid": 179,
+  "word": "love",
+  "definition": "(v) ချစ်။ (n) ချစ်ခြင်း။ မေတ္တာ။",
+  "phonetic": "/lʌv/",
+  "idm": 179
+ },
+ {
+  "docid": 180,
+  "word": "low",
+  "definition": "(adj) နိမ့်။",
+  "phonetic": "/loʊ/",
+  "idm": 180
+ },
+ {
+  "docid": 181,
+  "word": "man",
+  "definition": "(n) အမျိုးသား။ ယောက်ျား။",
+  "phonetic": "/mæn/",
+  "idm": 181
+ },
+ {
+  "docid": 182,
+  "word": "mango",
+  "definition": "(n) သရက်သီး။",
+  "phonetic": "/ˈmæŋɡoʊ/",
+  "idm": 182
+ },
+ {
+  "docid": 183,
+  "word": "many",
+  "definition": "(adj) များ။",
+  "phonetic": "/ˈmeni/",
+  "idm": 183
+ },
+ {
+  "docid": 184,
+  "word": "market",
+  "definition": "(n) ဈေး။",
+  "phonetic": "/ˈmɑːrkɪt/",
+  "idm": 184
+ },
+ {
+  "docid": 185,
+  "word": "meat",
+  "definition": "(n) အသား။",
+  "phonetic": "/miːt/",
+  "idm": 185
+ },
+ {
+  "docid": 186,
+  "word": "milk",
+  "definition": "(n) နို့။",
+  "phonetic": "/mɪlk/",
+  "idm": 186
+ },
+ {
+  "docid": 187,
+  "word": "minute",
+  "definition": "(n) မိနစ်။",
+  "phonetic": "/ˈmɪnɪt/",
+  "idm": 187
+ },
+ {
+  "docid": 188,
+  "word": "monastery",
+  "definition": "(n) ဘုန်းကြီးကျောင်း။",
+  "phonetic": "/ˈmɑːnəsteri/",
+  "idm": 188
+ },
+ {
+  "docid": 189,
+  "word": "money",
+  "definition": "(n) ပိုက်ဆံ။ ငွေ။",
+  "phonetic": "/ˈmʌni/",
+  "idm": 189
+ },
+ {
+  "docid": 190,
+  "word": "month",
+  "definition": "(n) လ။",
+  "phonetic": "/mʌnθ/",
+  "idm": 190
+ },
+ {
+  "docid": 191,
+  "word": "moon",
+  "definition": "(n) လ။",
+  "phonetic": "/muːn/",
+  "idm": 191
+ },
+ {
+  "docid": 192,
+  "word": "morning",
+  "definition": "(n) မနက်။ နံနက်။",
+  "phonetic": "/ˈmɔːrnɪŋ/",
+  "idm": 192
+ },
+ {
+  "docid": 193,
+  "word": "mother",
+  "definition": "(n) အမေ။ မိခင်။",
+  "phonetic": "/ˈmʌðər/",
+  "idm": 193
+ },
+ {
+  "docid": 194,
+  "word": "mountain",
+  "definition": "(n) တောင်။",
+  "phonetic": "/ˈmaʊntn/",
+  "idm": 194
+ },
+ {
+  "docid": 195,
+  "word": "mouth",
+  "definition": "(n) ပါးစပ်။",
+  "phonetic": "/maʊθ/",
+  "idm": 195
+ },
+ {
+  "docid": 196,
+  "word": "name",
+  "definition": "(n) နာမည်။ အမည်။",
+  "phonetic": "/neɪm/",
+  "idm": 196
+ },
+ {
+  "docid": 197,
+  "word": "new",
+  "definition": "(adj) သစ်။ အသစ်။",
+  "phonetic": "/nuː/",
+  "idm": 197
+ },
+ {
+  "docid": 198,
+  "word": "night",
+  "definition": "(n) ည။",
+  "phonetic": "/naɪt/",
+  "idm": 198
+ },
+ {
+  "docid": 199,
+  "word": "nine",
+  "definition": "(n) ကိုး။",
+  "phonetic": "/naɪn/",
+  "idm": 199
+ },
+ {
+  "docid": 200,
+  "word": "no",
+  "definition": "(interj) မဟုတ်ဘူး။",
+  "phonetic": "/noʊ/",
+  "idm": 200
+ },
+ {
+  "docid": 201,
+  "word": "now",
+  "definition": "(adv) အခု။ ယခု။",
+  "phonetic": "/naʊ/",
+  "idm": 201
+ },
+ {
+  "docid": 202,
+  "word": "old",
+  "definition": "(adj) ဟောင်း။",
+  "phonetic": "/oʊld/",
+  "idm": 202
+ },
+ {
+  "docid": 203,
+  "word": "one",
+  "definition": "(n) တစ်။",
+  "phonetic": "/wʌn/",
+  "idm": 203
+ },
+ {
+  "docid": 204,
+  "word": "open",
+  "definition": "(v) ဖွင့်။",
+  "phonetic": "/ˈoʊpən/",
+  "idm": 204
+ },
+ {
+  "docid": 205,
+  "word": "orange",
+  "definition": "(n) လိမ္မော်သီး။",
+  "phonetic": "/ˈɔːrɪndʒ/",
+  "idm": 205
+ },
+ {
+  "docid": 206,
+  "word": "pagoda",
+  "definition": "(n) ဘုရား။ စေတီ။",
+  "phonetic": "/pəˈɡoʊdə/",
+  "idm": 206
+ },
+ {
+  "docid": 207,
+  "word": "person",
+  "definition": "(n) လူ။",
+  "phonetic": "/ˈpɜːrsn/",
+  "idm": 207
+ },
+ {
+  "docid": 208,
+  "word": "please",
+  "definition": "(adv) ကျေးဇူးပြု၍။",
+  "phonetic": "/pliːz/",
+  "idm": 208
+ },
+ {
+  "docid": 209,
+  "word": "rain",
+  "definition": "(n) မိုး။ (v) မိုးရွာ။",
+  "phonetic": "/reɪn/",
+  "idm": 209
+ },
+ {
+  "docid": 210,
+  "word": "read",
+  "definition": "(v) ဖတ်။",
+  "phonetic": "/riːd/",
+  "idm": 210
+ },
+ {
+  "docid": 211,
+  "word": "red",
+  "definition": "(adj) နီ။",
+  "phonetic": "/red/",
+  "idm": 211
+ },
+ {
+  "docid": 212,
+  "word": "rice",
+  "definition": "(n) ဆန်။ ထမင်း။",
+  "phonetic": "/raɪs/",
+  "idm": 212
+ },
+ {
+  "docid": 213,
+  "word": "river",
+  "definition": "(n) မြစ်။",
+  "phonetic": "/ˈrɪvər/",
+  "idm": 213
+ },
+ {
+  "docid": 214,
+  "word": "road",
+  "definition": "(n) လမ်း။",
+  "phonetic": "/roʊd/",
+  "idm": 214
+ },
+ {
+  "docid": 215,
+  "word": "room",
+  "definition": "(n) အခန်း။",
+  "phonetic": "/ruːm/",
+  "idm": 215
+ },
+ {
+  "docid": 216,
+  "word": "run",
+  "definition": "(v) ပြေး။",
+  "phonetic": "/rʌn/",
+  "idm": 216
+ },
+ {
+  "docid": 217,
+  "word": "sad",
+  "definition": "(adj) ဝမ်းနည်း။",
+  "phonetic": "/sæd/",
+  "idm": 217
+ },
+ {
+  "docid": 218,
+  "word": "salt",
+  "definition": "(n) ဆား။",
+  "phonetic": "/sɔːlt/",
+  "idm": 218
+ },
+ {
+  "docid": 219,
+  "word": "school",
+  "definition": "(n) ကျောင်း။",
+  "phonetic": "/skuːl/",
+  "idm": 219
+ },
+ {
+  "docid": 220,
+  "word": "see",
+  "definition": "(v) မြင်။ ကြည့်။",
+  "phonetic": "/siː/",
+  "idm": 220
+ },
+ {
+  "docid": 221,
+  "word": "sell",
+  "definition": "(v) ရောင်း။",
+  "phonetic": "/sel/",
+  "idm": 221
+ },
+ {
+  "docid": 222,
+  "word": "seven",
+  "definition": "(n) ခုနစ်။",
+  "phonetic": "/ˈsevn/",
+  "idm": 222
+ },
+ {
+  "docid": 223,
+  "word": "she",
+  "definition": "(pron) သူမ။ သူ။",
+  "phonetic": "/ʃiː/",
+  "idm": 223
+ },
+ {
+  "docid": 224,
+  "word": "ship",
+  "definition": "(n) သင်္ဘော။",
+  "phonetic": "/ʃɪp/",
+  "idm": 224
+ },
+ {
+  "docid": 225,
+  "word": "short",
+  "definition": "(adj) တို။",
+  "phonetic": "/ʃɔːrt/",
+  "idm": 225
+ },
+ {
+  "docid": 226,
+  "word": "sit",
+  "definition": "(v) ထိုင်။",
+  "phonetic": "/sɪt/",
+  "idm": 226
+ },
+ {
+  "docid": 227,
+  "word": "six",
+  "definition": "(n) ခြောက်။",
+  "phonetic": "/sɪks/",
+  "idm": 227
+ },
+ {
+  "docid": 228,
+  "word": "sleep",
+  "definition": "(v) အိပ်။",
+  "phonetic": "/sliːp/",
+  "idm": 228
+ },
+ {
+  "docid": 229,
+  "word": "slow",
+  "definition": "(adj) နှေး။",
+  "phonetic": "/sloʊ/",
+  "idm": 229
+ },
+ {
+  "docid": 230,
+  "word": "small",
+  "definition": "(adj) သေး။ ငယ်။",
+  "phonetic": "/smɔːl/",
+  "idm": 230
+ },
+ {
+  "docid": 231,
+  "word": "sorry",
+  "definition": "(interj) တောင်းပန်ပါတယ်။",
+  "phonetic": "/ˈsɑːri/",
+  "idm": 231
+ },
+ {
+  "docid": 232,
+  "word": "soup",
+  "definition": "(n) ဟင်းချို။",
+  "phonetic": "/suːp/",
+  "idm": 232
+ },
+ {
+  "docid": 233,
+  "word": "speak",
+  "definition": "(v) ပြော။ ပြောဆို။",
+  "phonetic": "/spiːk/",
+  "idm": 233
+ },
+ {
+  "docid": 234,
+  "word": "stand",
+  "definition": "(v) ရပ်။",
+  "phonetic": "/stænd/",
+  "idm": 234
+ },
+ {
+  "docid": 235,
+  "word": "star",
+  "definition": "(n) ကြယ်။",
+  "phonetic": "/stɑːr/",
+  "idm": 235
+ },
+ {
+  "docid": 236,
+  "word": "student",
+  "definition": "(n) ကျောင်းသား။ ကျောင်းသူ။",
+  "phonetic": "/ˈstuːdənt/",
+  "idm": 236
+ },
+ {
+  "docid": 237,
+  "word": "sugar",
+  "definition": "(n) သကြား။",
+  "phonetic": "/ˈʃʊɡər/",
+  "idm": 237
+ },
+ {
+  "docid": 238,
+  "word": "sun",
+  "definition": "(n) နေ။",
+  "phonetic": "/sʌn/",
+  "idm": 238
+ },
+ {
+  "docid": 239,
+  "word": "table",
+  "definition": "(n) စားပွဲ။",
+  "phonetic": "/ˈteɪbl/",
+  "idm": 239
+ },
+ {
+  "docid": 240,
+  "word": "take",
+  "definition": "(v) ယူ။",
+  "phonetic": "/teɪk/",
+  "idm": 240
+ },
+ {
+  "docid": 241,
+  "word": "tea",
+  "definition": "(n) လက်ဖက်ရည်။ ရေနွေးကြမ်း။",
+  "phonetic": "/tiː/",
+  "idm": 241
+ },
+ {
+  "docid": 242,
+  "word": "teach",
+  "definition": "(v) သင်ပေး။ သင်ကြား။",
+  "phonetic": "/tiːtʃ/",
+  "idm": 242
+ },
+ {
+  "docid": 243,
+  "word": "teacher",
+  "definition": "(n) ဆရာ။ ဆရာမ။",
+  "phonetic": "/ˈtiːtʃər/",
+  "idm": 243
+ },
+ {
+  "docid": 244,
+  "word": "ten",
+  "definition": "(n) ဆယ်။ တစ်ဆယ်။",
+  "phonetic": "/ten/",
+  "idm": 244
+ },
+ {
+  "docid": 245,
+  "word": "thank you",
+  "definition": "(idm) ကျေးဇူးတင်ပါတယ်။ ကျေးဇူးပါ။",
+  "phonetic": "",
+  "idm": 245
+ },
+ {
+  "docid": 246,
+  "word": "they",
+  "definition": "(pron) သူတို့။",
+  "phonetic": "/ðeɪ/",
+  "idm": 246
+ },
+ {
+  "docid": 247,
+  "word": "think",
+  "definition": "(v) စဉ်းစား။ ထင်။",
+  "phonetic": "/θɪŋk/",
+  "idm": 247
+ },
+ {
+  "docid": 248,
+  "word": "three",
+  "definition": "(n) သုံး။",
+  "phonetic": "/θriː/",
+  "idm": 248
+ },
+ {
+  "docid": 249,
+  "word": "time",
+  "definition": "(n) အချိန်။",
+  "phonetic": "/taɪm/",
+  "idm": 249
+ },
+ {
+  "docid": 250,
+  "word": "today",
+  "definition": "(adv) ဒီနေ့။ ယနေ့။",
+  "phonetic": "/təˈdeɪ/",
+  "idm": 250
+ },
+ {
+  "docid": 251,
+  "word": "tomorrow",
+  "definition": "(adv) မနက်ဖြန်။",
+  "phonetic": "/təˈmɑːroʊ/",
+  "idm": 251
+ },
+ {
+  "docid": 252,
+  "word": "train",
+  "definition": "(n) ရထား။",
+  "phonetic": "/treɪn/",
+  "idm": 252
+ },
+ {
+  "docid": 253,
+  "word": "tree",
+  "definition": "(n) သစ်ပင်။",
+  "phonetic": "/triː/",
+  "idm": 253
+ },
+ {
+  "docid": 254,
+  "word": "two",
+  "definition": "(n) နှစ်။",
+  "phonetic": "/tuː/",
+  "idm": 254
+ },
+ {
+  "docid": 255,
+  "word": "understand",
+  "definition": "(v) နားလည်။",
+  "phonetic": "/ˌʌndərˈstænd/",
+  "idm": 255
+ },
+ {
+  "docid": 256,
+  "word": "vegetable",
+  "definition": "(n) ဟင်းသီးဟင်းရွက်။",
+  "phonetic": "/ˈvedʒtəbl/",
+  "idm": 256
+ },
+ {
+  "docid": 257,
+  "word": "village",
+  "definition": "(n) ရွာ။",
+  "phonetic": "/ˈvɪlɪdʒ/",
+  "idm": 257
+ },
+ {
+  "docid": 258,
+  "word": "wait",
+  "definition": "(v) စောင့်။",
+  "phonetic": "/weɪt/",
+  "idm": 258
+ },
+ {
+  "docid": 259,
+  "word": "walk",
+  "definition": "(v) လမ်းလျှောက်။",
+  "phonetic": "/wɔːk/",
+  "idm": 259
+ },
+ {
+  "docid": 260,
+  "word": "want",
+  "definition": "(v) လိုချင်။",
+  "phonetic": "/wɑːnt/",
+  "idm": 260
+ },
+ {
+  "docid": 261,
+  "word": "water",
+  "definition": "(n) ရေ။",
+  "phonetic": "/ˈwɔːtər/",
+  "idm": 261
+ },
+ {
+  "docid": 262,
+  "word": "we",
+  "definition": "(pron) ကျွန်တော်တို့။ ကျွန်မတို့။",
+  "phonetic": "/wiː/",
+  "idm": 262
+ },
+ {
+  "docid": 263,
+  "word": "week",
+  "definition": "(n) ရက်သတ္တပတ်။ အပတ်။",
+  "phonetic": "/wiːk/",
+  "idm": 263
+ },
+ {
+  "docid": 264,
+  "word": "welcome",
+  "definition": "(interj) ကြိုဆိုပါတယ်။",
+  "phonetic": "/ˈwelkəm/",
+  "idm": 264
+ },
+ {
+  "docid": 265,
+  "word": "what",
+  "definition": "(pron) ဘာ။",
+  "phonetic": "/wʌt/",
+  "idm": 265
+ },
+ {
+  "docid": 266,
+  "word": "when",
+  "definition": "(adv) ဘယ်တော့။ ဘယ်အချိန်။",
+  "phonetic": "/wen/",
+  "idm": 266
+ },
+ {
+  "docid": 267,
+  "word": "where",
+  "definition": "(adv) ဘယ်မှာ။",
+  "phonetic": "/wer/",
+  "idm": 267
+ },
+ {
+  "docid": 268,
+  "word": "white",
+  "definition": "(adj) ဖြူ။",
+  "phonetic": "/waɪt/",
+  "idm": 268
+ },
+ {
+  "docid": 269,
+  "word": "who",
+  "definition": "(pron) ဘယ်သူ။",
+  "phonetic": "/huː/",
+  "idm": 269
+ },
+ {
+  "docid": 270,
+  "word": "why",
+  "definition": "(adv) ဘာကြောင့်။",
+  "phonetic": "/waɪ/",
+  "idm": 270
+ },
+ {
+  "docid": 271,
+  "word": "window",
+  "definition": "(n) ပြတင်းပေါက်။",
+  "phonetic": "/ˈwɪndoʊ/",
+  "idm": 271
+ },
+ {
+  "docid": 272,
+  "word": "woman",
+  "definition": "(n) အမျိုးသမီး။ မိန်းမ။",
+  "phonetic": "/ˈwʊmən/",
+  "idm": 272
+ },
+ {
+  "docid": 273,
+  "word": "work",
+  "definition": "(n) အလုပ်။ (v) အလုပ်လုပ်။",
+  "phonetic": "/wɜːrk/",
+  "idm": 273
+ },
+ {
+  "docid": 274,
+  "word": "write",
+  "definition": "(v) ရေး။",
+  "phonetic": "/raɪt/",
+  "idm": 274
+ },
+ {
+  "docid": 275,
+  "word": "year",
+  "definition": "(n) နှစ်။",
+  "phonetic": "/jɪr/",
+  "idm": 275
+ },
+ {
+  "docid": 276,
+  "word": "yellow",
+  "definition": "(adj) ဝါ။",
+  "phonetic": "/ˈjeloʊ/",
+  "idm": 276
+ },
+ {
+  "docid": 277,
+  "word": "yes",
+  "definition": "(interj) ဟုတ်ကဲ့။ ဟုတ်တယ်။",
+  "phonetic": "/jes/",
+  "idm": 277
+ },
+ {
+  "docid": 278,
+  "word": "yesterday",
+  "definition": "(adv) မနေ့က။",
+  "phonetic": "/ˈjestərdeɪ/",
+  "idm": 278
+ },
+ {
+  "docid": 279,
+  "word": "you",
+  "definition": "(pron) မင်း။ ခင်ဗျား။ ရှင်။",
+  "phonetic": "/juː/",
+  "idm": 279
+ },
+ {
+  "docid": 9001,
+  "phonetic": "",
+  "idm": null,
+  "word": "AIDS",
+  "definition": "(abbr) (medical) Acquired Immune Deficiency Syndrome. ကိုယ်ခံအားကျ ကူးစက်ရောဂါ။"
+ },
+ {
+  "docid": 9002,
+  "phonetic": "",
+  "idm": null,
+  "word": "aids",
+  "definition": "(n[pl]) အကူအညီများ။ (v[sg]) ကူညီသည်။ အထောက်အကူပြုသည်။"
+ },
+ {
+  "docid": 9003,
+  "phonetic": "",
+  "idm": null,
+  "word": "ADC",
+  "definition": "(abbr) Analog to Digital Converter"
+ },
+ {
+  "docid": 9004,
+  "phonetic": "",
+  "idm": null,
+  "word": "go away",
+  "definition": "(phrv) ထွက်သွားသည်။ ပျောက်ကွယ်သည်။"
+ },
+ {
+  "docid": 9005,
+  "phonetic": "",
+  "idm": null,
+  "word": "go ahead",
+  "definition": "(idm) ဆက်လုပ်ပါ။ ရှေ့ဆက်သွားပါ။"
+ },
+ {
+  "docid": 9006,
+  "phonetic": "",
+  "idm": null,
+  "word": "went",
+  "definition": "(v[pt]) သွားခဲ့သည်။"
+ },
+ {
+  "docid": 9007,
+  "phonetic": "",
+  "idm": null,
+  "word": "_natured",
+  "definition": "(adj) စိတ် သဘောထားရှိသော။"
+ },
+ {
+  "docid": 9008,
+  "phonetic": "",
+  "idm": null,
+  "word": "nodefinition",
+  "definition": ""
+ },
+ {
+  "docid": 9009,
+  "phonetic": "",
+  "idm": null,
+  "word": "backhander",
+  "definition": "[n(infml )]လာဘ်။ တံစိုး လက်ဆောင်။"
+ },
+ {
+  "docid": 9010,
+  "phonetic": "",
+  "idm": null,
+  "word": "zawgyi test",
+  "definition": "(n) ေရ။"
+ }
+]

@@ -1,295 +1,228 @@
 // The dictionary's reads and writes. Every function takes a D1 database (`db`) and plain parameters and returns plain data;
-// worker.js turns that into HTTP. Only rows with status = 'approved' are ever returned.
+// worker.js turns that into HTTP.
+//
+// Written for D1's free plan (5,000,000 row reads a day, about 10 ms of CPU per request):
+//   - every lookup is an index seek or a short range scan with a LIMIT: a search reads about 30 rows, not thousands;
+//   - nothing is counted by scanning: totals come from dict_meta, and the A–Z pages from dict_guides;
+//   - the part-of-speech tags are read from the definition text when a word is shown (definition.mjs), not stored.
 
-import {
-  LANG_ID, escapeLike, prefixUpperBound, ftsPrefixQuery, nearestWords, posRank,
-  dayNumber, pickDailyIndex,
-} from './lib.mjs';
+import { prefixUpperBound, nearestWords, dayNumber, pickDailyIndex } from './lib.mjs';
+import { parseDefinition, partsOfSpeech, headlineOf } from './definition.mjs';
 
-const SEP = '\u001f';                       // separates the Myanmar words of one concept inside a single SQL column
-const PER_PAGE = 30;
-const nonEmpty = (v) => v != null && String(v) !== '';
+const SEP = '\u001f';
+const PER_PAGE = 30;                                   // words on a page of the letter browser
+export const LIST_PAGE_SIZE = 200;                     // words on a page of the A–Z lists (must match scripts/lib/importer.mjs)
+export const MAX_LIST_SPAN = 25;                       // pages a single /api/list call may return (a sitemap's 5,000 words)
 
-// The first (primary) sense of an English entry, and the first example of that sense: what a result card shows.
-const PRIMARY_MEANING = `
-  LEFT JOIN meanings m ON m.id = (SELECT id FROM meanings WHERE entry_id = e.id ORDER BY display_order, id LIMIT 1)
-`;
-const PRIMARY_EXAMPLE = `
-  (SELECT x.sentence FROM examples x WHERE x.meaning_id = m.id ORDER BY x.display_order, x.id LIMIT 1) AS example_sentence,
-  (SELECT x.translated_sentence FROM examples x WHERE x.meaning_id = m.id ORDER BY x.display_order, x.id LIMIT 1) AS example_translation
-`;
-const MY_WORDS_OF_CONCEPT = `
-  (SELECT group_concat(headword, char(31)) FROM
-     (SELECT y.headword FROM entries y WHERE y.concept_id = e.concept_id AND y.language_id = 2 AND y.status = 'approved' ORDER BY y.id))
-`;
+const plainPhonetic = (p) => String(p || '').replace(/^\/|\/$/g, '').trim();
 
+/** A search result: the headword, how it is pronounced, its parts of speech and its first meaning. */
 function card(row) {
-  const words = row.myanmar_words ? String(row.myanmar_words).split(SEP) : [];
+  const segments = parseDefinition(row.definition);
+  const first = segments[0];
   return {
-    id: row.id,
-    english_word: row.english_word,
-    myanmar_word: row.myanmar_word != null ? row.myanmar_word : (words[0] || ''),
-    myanmar_words: row.myanmar_word != null ? [row.myanmar_word] : words,
-    part_of_speech: row.part_of_speech || null,
-    definition: row.definition || null,
-    example_sentence: row.example_sentence || null,
-    example_translation: row.example_translation || null,
+    word: row.word,
+    phonetic: plainPhonetic(row.phonetic),
+    parts_of_speech: partsOfSpeech(segments),
+    headline: first ? first.headline : headlineOf(row.definition),
+    summary: segments.map((s) => s.text).join(' ').slice(0, 220),
   };
 }
 
+/** One entry in full, for the word page. */
+function entry(row) {
+  return {
+    word: row.word,
+    docid: row.docid,
+    phonetic: plainPhonetic(row.phonetic),
+    segments: parseDefinition(row.definition),
+  };
+}
+
+const meta = async (db, keys) => {
+  const { results } = await db.prepare(`SELECT key, value FROM dict_meta WHERE key IN (${keys.map((_, i) => `?${i + 1}`).join(',')})`).bind(...keys).all();
+  return Object.fromEntries(results.map((r) => [r.key, r.value]));
+};
+const firstLetter = (text) => {
+  const c = Array.from(text)[0] || '';
+  return /[A-Za-z]/.test(c) ? c.toLowerCase() : c;
+};
+
 // ── search ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** English → Myanmar: English headwords in which a word starts with what was typed; the exact word first, then those that begin with it. */
-async function searchEnglish(db, query, limit, offset) {
-  const sql = (where, order) => `
-    SELECT e.concept_id AS id, e.headword AS english_word, ${MY_WORDS_OF_CONCEPT} AS myanmar_words,
-           m.part_of_speech AS part_of_speech, m.definition AS definition, ${PRIMARY_EXAMPLE}
-    FROM entries e ${PRIMARY_MEANING}
-    WHERE e.language_id = 1 AND e.status = 'approved' AND ${where}
-    ORDER BY ${order}
-    LIMIT ?3 OFFSET ?4`;
-  const rank = `(e.headword = ?1 COLLATE NOCASE) DESC, (e.headword LIKE ?2 ESCAPE '!') DESC, e.headword COLLATE NOCASE ASC, e.id ASC`;
-  const fts = ftsPrefixQuery(query);
-  if (fts) {
-    try {
-      const { results } = await db.prepare(sql(`e.id IN (SELECT rowid FROM entries_fts WHERE entries_fts MATCH ?5)`, rank))
-        .bind(query, `${escapeLike(query)}%`, limit, offset, fts).all();
-      return results;
-    } catch (err) {
-      console.error('FTS search failed, falling back to a prefix scan:', err && err.message);
-    }
-  }
-  const { results } = await db.prepare(sql(`e.headword >= ?1 COLLATE NOCASE AND e.headword < ?5 COLLATE NOCASE`, rank))
-    .bind(query, `${escapeLike(query)}%`, limit, offset, prefixUpperBound(query)).all();
-  return results;
-}
-
 /**
- * Myanmar → English: Myanmar headwords that START with what was typed (an index range scan), then, only when there is room
- * left, headwords that CONTAIN it. Burmese has no spaces, so a visitor often types a part of a word or its end.
+ * English → Myanmar: the exact word first, then the headwords that start with what was typed, in alphabetical order (a phrase
+ * such as "go away" sorts right after "go", so it is found by "go"). Both are index range reads.
  */
-async function searchMyanmar(db, query, limit, offset) {
-  const base = (where, order, extra) => `
-    SELECT e.concept_id AS id, en.headword AS english_word, e.headword AS myanmar_word,
-           m.part_of_speech AS part_of_speech, m.definition AS definition, ${PRIMARY_EXAMPLE}
-    FROM entries e
-    JOIN entries en ON en.concept_id = e.concept_id AND en.language_id = 1 AND en.status = 'approved'
-    LEFT JOIN meanings m ON m.id = (SELECT id FROM meanings WHERE entry_id = en.id ORDER BY display_order, id LIMIT 1)
-    WHERE e.language_id = 2 AND e.status = 'approved' AND ${where}
-    ORDER BY ${order}
-    LIMIT ${extra}`;
-  const prefix = await db.prepare(base(
-    `e.headword >= ?1 COLLATE NOCASE AND e.headword < ?2 COLLATE NOCASE`,
-    `(e.headword = ?1) DESC, length(e.headword) ASC, e.headword ASC, en.headword ASC`, `?3 OFFSET ?4`,
-  )).bind(query, prefixUpperBound(query), limit, offset).all();
-  let rows = prefix.results;
-  if (rows.length < limit && offset === 0) {
-    const more = await db.prepare(base(
-      `instr(e.headword, ?1) > 1`,
-      `length(e.headword) ASC, e.headword ASC, en.headword ASC`, `?2`,
-    )).bind(query, limit - rows.length).all();
-    rows = rows.concat(more.results);
+async function searchEnglish(db, query, limit) {
+  const exact = await db.prepare(`SELECT word, docid, definition, phonetic FROM dict_words WHERE word = ?1 ORDER BY docid LIMIT ?2`).bind(query, limit).all();
+  const prefix = await db.prepare(`
+    SELECT word, docid, definition, phonetic FROM dict_words
+    WHERE word >= ?1 AND word < ?2 AND word != ?1
+    ORDER BY word, docid LIMIT ?3`).bind(query, prefixUpperBound(query), limit).all();
+  const seen = new Set();
+  const rows = [];
+  for (const r of [...exact.results, ...prefix.results]) {
+    const key = `${r.word}#${r.docid}`;
+    if (!seen.has(key) && rows.length < limit) { seen.add(key); rows.push(r); }
   }
-  return rows;
+  return rows.map(card);
 }
 
-export async function search(db, { query, lang, limit = 30, offset = 0 }) {
-  const rows = lang === 'en' ? await searchEnglish(db, query, limit, offset) : await searchMyanmar(db, query, limit, offset);
-  return rows.map(card);
+/** Myanmar → English: the Myanmar terms that equal or start with what was typed, each with the English words it is a meaning of. */
+async function searchMyanmar(db, query, limit) {
+  const exact = await db.prepare(`SELECT term, words FROM dict_terms WHERE term = ?1`).bind(query).first();
+  const prefix = await db.prepare(`SELECT term, words FROM dict_terms WHERE term > ?1 AND term < ?2 ORDER BY term LIMIT ?3`)
+    .bind(query, prefixUpperBound(query), limit).all();
+  return [...(exact ? [exact] : []), ...prefix.results].slice(0, limit).map((r) => ({ term: r.term, words: r.words.split(SEP) }));
+}
+
+export async function search(db, { query, lang, limit = 30 }) {
+  return lang === 'en' ? searchEnglish(db, query, limit) : searchMyanmar(db, query, limit);
 }
 
 // ── autocomplete and "did you mean" ─────────────────────────────────────────────────────────────────────────────
 
 export async function suggest(db, { query, lang }) {
-  const { results } = await db.prepare(`
-    SELECT headword AS word FROM entries
-    WHERE language_id = ?1 AND status = 'approved' AND headword >= ?2 COLLATE NOCASE AND headword < ?3 COLLATE NOCASE
-    GROUP BY headword COLLATE NOCASE
-    ORDER BY length(headword) ASC, headword COLLATE NOCASE ASC
-    LIMIT 8`).bind(LANG_ID[lang], query, prefixUpperBound(query)).all();
-  return results.map((r) => r.word);
+  const sql = lang === 'en'
+    ? `SELECT word AS w FROM dict_words WHERE word >= ?1 AND word < ?2 GROUP BY word ORDER BY word LIMIT 8`
+    : `SELECT term AS w FROM dict_terms WHERE term >= ?1 AND term < ?2 ORDER BY term LIMIT 8`;
+  const { results } = await db.prepare(sql).bind(query, prefixUpperBound(query)).all();
+  return results.map((r) => r.w);
 }
 
+/** Headwords that share the first letters of a mistyped word, the closest by edit distance. Two letters narrow the field to hundreds. */
 export async function nearest(db, { query, lang, limit = 3 }) {
-  const first = Array.from(query)[0] || '';
-  let { results } = await db.prepare(`
-    SELECT DISTINCT headword FROM entries
-    WHERE language_id = ?1 AND status = 'approved' AND headword >= ?2 COLLATE NOCASE AND headword < ?3 COLLATE NOCASE
-    LIMIT 3000`).bind(LANG_ID[lang], first, prefixUpperBound(first)).all();
-  if (results.length < 20) {
-    // The first letter may itself be the typo: fall back to headwords of about the same length.
-    ({ results } = await db.prepare(`
-      SELECT DISTINCT headword FROM entries
-      WHERE language_id = ?1 AND status = 'approved' AND abs(length(headword) - ?2) <= 2
-      LIMIT 3000`).bind(LANG_ID[lang], Array.from(query).length).all());
-  }
-  return nearestWords(query, results.map((r) => r.headword), limit);
+  const col = lang === 'en' ? 'dict_words' : 'dict_terms';
+  const key = lang === 'en' ? 'word' : 'term';
+  const scan = async (prefix, cap) => (await db.prepare(`SELECT ${key} AS w FROM ${col} WHERE ${key} >= ?1 AND ${key} < ?2 LIMIT ?3`)
+    .bind(prefix, prefixUpperBound(prefix), cap).all()).results.map((r) => r.w);
+  const chars = Array.from(query);
+  let candidates = await scan(chars.slice(0, 2).join(''), 2000);
+  if (candidates.length < 20) candidates = await scan(chars[0] || '', 3000);
+  return nearestWords(query, [...new Set(candidates)], limit);
 }
 
 // ── one word, in full ───────────────────────────────────────────────────────────────────────────────────────────
 
-const placeholders = (n, from = 1) => Array.from({ length: n }, (_, i) => `?${i + from}`).join(',');
-
-/** Every approved entry matching a headword, with its senses, translations, examples, pronunciation and related words. */
+/**
+ * English: every entry spelled like the query (case does not matter), each with its parts of speech, plus the phrases that
+ * begin with it ("go" → "go away"). Myanmar: the English words the term is a meaning of, with each one's own meaning.
+ */
 export async function word(db, { query, lang }) {
-  let entries;
   if (lang === 'en') {
-    ({ results: entries } = await db.prepare(`
-      SELECT e.id, e.concept_id, e.headword AS english_word, NULL AS myanmar_word FROM entries e
-      WHERE e.language_id = 1 AND e.status = 'approved' AND e.headword = ?1 COLLATE NOCASE
-      ORDER BY e.id`).bind(query).all());
-  } else {
-    ({ results: entries } = await db.prepare(`
-      SELECT en.id, en.concept_id, en.headword AS english_word, y.headword AS myanmar_word
-      FROM entries y JOIN entries en ON en.concept_id = y.concept_id AND en.language_id = 1 AND en.status = 'approved'
-      WHERE y.language_id = 2 AND y.status = 'approved' AND y.headword = ?1 COLLATE NOCASE
-      ORDER BY en.id`).bind(query).all());
+    const { results } = await db.prepare(`SELECT word, docid, definition, phonetic FROM dict_words WHERE word = ?1 ORDER BY docid`).bind(query).all();
+    const related = results.length
+      ? (await db.prepare(`SELECT word AS w FROM dict_words WHERE word >= ?1 AND word < ?2 GROUP BY word ORDER BY word LIMIT 12`)
+        .bind(`${query} `, `${query}!`).all()).results.map((r) => r.w)
+      : [];
+    return { query, lang, count: results.length, results: results.map(entry), related };
   }
 
-  let results = [];
-  if (entries.length) {
-    const ids = [...new Set(entries.map((e) => e.id))];
-    const concepts = [...new Set(entries.map((e) => e.concept_id))];
-    const [meanings, mine, pron, rel] = await Promise.all([
-      db.prepare(`SELECT id, entry_id, part_of_speech, definition, usage_note FROM meanings
-                  WHERE entry_id IN (${placeholders(ids.length)}) ORDER BY entry_id, display_order, id`).bind(...ids).all(),
-      db.prepare(`SELECT concept_id, headword FROM entries
-                  WHERE language_id = 2 AND status = 'approved' AND concept_id IN (${placeholders(concepts.length)}) ORDER BY id`).bind(...concepts).all(),
-      db.prepare(`SELECT entry_id, ipa, audio_url, accent FROM pronunciations
-                  WHERE entry_id IN (${placeholders(ids.length)}) ORDER BY entry_id, is_default DESC, id`).bind(...ids).all(),
-      db.prepare(`SELECT r.source_entry_id, r.relationship_type, t.headword FROM relationships r
-                  JOIN entries t ON t.id = r.target_entry_id AND t.status = 'approved'
-                  WHERE r.source_entry_id IN (${placeholders(ids.length)}) ORDER BY r.display_order, r.id`).bind(...ids).all(),
-    ]);
-    const meaningIds = meanings.results.map((m) => m.id);
-    const [examples, translations] = meaningIds.length ? await Promise.all([
-      db.prepare(`SELECT meaning_id, sentence, translated_sentence FROM examples
-                  WHERE meaning_id IN (${placeholders(meaningIds.length)}) ORDER BY meaning_id, display_order, id`).bind(...meaningIds).all(),
-      db.prepare(`SELECT meaning_id, translation FROM translations
-                  WHERE language_id = 2 AND meaning_id IN (${placeholders(meaningIds.length)}) ORDER BY meaning_id, is_preferred DESC, id`).bind(...meaningIds).all(),
-    ]) : [{ results: [] }, { results: [] }];
-
-    const group = (rows, key) => rows.reduce((map, r) => (map.get(r[key]) ? map.get(r[key]).push(r) : map.set(r[key], [r]), map), new Map());
-    const examplesBy = group(examples.results, 'meaning_id');
-    const translationsBy = group(translations.results, 'meaning_id');
-    const meaningsBy = group(meanings.results, 'entry_id');
-    const myBy = group(mine.results, 'concept_id');
-    const pronBy = new Map(pron.results.filter((p) => nonEmpty(p.ipa)).map((p) => [p.entry_id, p]).reverse());
-    const relBy = group(rel.results, 'source_entry_id');
-
-    results = entries.map((e) => {
-      const senses = (meaningsBy.get(e.id) || []).map((m) => ({
-        part_of_speech: m.part_of_speech,
-        definition: m.definition,
-        usage_note: m.usage_note || null,
-        translations: (translationsBy.get(m.id) || []).map((t) => t.translation),
-        examples: (examplesBy.get(m.id) || []).map((x) => ({ text: x.sentence, translation: x.translated_sentence || null })),
-      }));
-      const related = relBy.get(e.id) || [];
-      const first = senses[0] || {};
-      const myWords = (myBy.get(e.concept_id) || []).map((r) => r.headword);
-      const p = pronBy.get(e.id);
-      const row = {
-        id: e.concept_id,
-        english_word: e.english_word,
-        myanmar_word: e.myanmar_word != null ? e.myanmar_word : (myWords[0] || ''),
-        myanmar_words: e.myanmar_word != null ? [e.myanmar_word] : myWords,
-        part_of_speech: first.part_of_speech || null,
-        definition: first.definition || null,
-        example_sentence: first.examples && first.examples[0] ? first.examples[0].text : null,
-        // Synonyms and antonyms belong to the entry, not to one sense: they are shown with the first sense.
-        meanings: senses.map((s, i) => ({
-          ...s,
-          synonyms: i === 0 ? related.filter((r) => r.relationship_type === 'synonym').map((r) => r.headword) : [],
-          antonyms: i === 0 ? related.filter((r) => r.relationship_type === 'antonym').map((r) => r.headword) : [],
-        })),
-      };
-      if (p) row.pronunciation = { ipa: p.ipa, audio_url: p.audio_url || null, accent: p.accent || null };
-      return row;
-    }).sort((a, b) => posRank(a.part_of_speech) - posRank(b.part_of_speech));
-  }
-
-  // Words that start like this one, for the "Related words" row.
-  const base = lang === 'en' ? query.toLowerCase().slice(0, 3) : Array.from(query).slice(0, 2).join('');
-  const { results: nearby } = await db.prepare(`
-    SELECT headword AS word FROM entries
-    WHERE language_id = ?1 AND status = 'approved' AND headword >= ?2 COLLATE NOCASE AND headword < ?3 COLLATE NOCASE
-      AND headword != ?4 COLLATE NOCASE
-    GROUP BY headword COLLATE NOCASE ORDER BY headword COLLATE NOCASE LIMIT 10`)
-    .bind(LANG_ID[lang], base, prefixUpperBound(base), query).all();
-  return { query, lang, count: results.length, results, related: nearby.map((r) => r.word) };
+  const row = await db.prepare(`SELECT term, words FROM dict_terms WHERE term = ?1`).bind(query).first();
+  if (!row) return { query, lang, count: 0, results: [], related: [] };
+  const all = row.words.split(SEP);
+  const shown = all.slice(0, 12);
+  const { results } = await db.prepare(`SELECT word, docid, definition, phonetic FROM dict_words WHERE word IN (${shown.map((_, i) => `?${i + 1}`).join(',')}) ORDER BY word, docid`).bind(...shown).all();
+  const order = new Map(shown.map((w, i) => [w.toLowerCase(), i]));
+  const entries = results.map(entry).sort((a, b) => order.get(a.word.toLowerCase()) - order.get(b.word.toLowerCase()) || a.docid - b.docid);
+  const near = await db.prepare(`SELECT term AS w FROM dict_terms WHERE term >= ?1 AND term < ?2 AND term != ?3 ORDER BY term LIMIT 10`)
+    .bind(Array.from(query).slice(0, 2).join(''), prefixUpperBound(Array.from(query).slice(0, 2).join('')), query).all();
+  return { query, lang, count: 1, results: [{ term: row.term, words: all, entries }], related: near.results.map((r) => r.w) };
 }
 
-// ── browse A–Z ──────────────────────────────────────────────────────────────────────────────────────────────────
+// ── A–Z ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+/** Words (or terms) that start with a letter, 30 a page, for the letter browser on the home page. */
 export async function browse(db, { letter, lang, page = 1 }) {
-  const lower = letter;
+  const counts = await meta(db, [`letter:${lang}:${firstLetter(letter)}`]);
+  const total = Number(Object.values(counts)[0] || 0);
   const upper = prefixUpperBound(letter);
-  const langId = LANG_ID[lang];
-  const total = (await db.prepare(`
-    SELECT COUNT(*) AS n FROM (SELECT 1 FROM entries
-      WHERE language_id = ?1 AND status = 'approved' AND headword >= ?2 COLLATE NOCASE AND headword < ?3 COLLATE NOCASE
-      GROUP BY headword COLLATE NOCASE)`).bind(langId, lower, upper).first()).n;
-  const posOf = lang === 'en'
-    ? `(SELECT m.part_of_speech FROM meanings m WHERE m.entry_id = e.id ORDER BY m.display_order, m.id LIMIT 1)`
-    : `(SELECT m.part_of_speech FROM entries en JOIN meanings m ON m.entry_id = en.id
-        WHERE en.concept_id = e.concept_id AND en.language_id = 1 ORDER BY en.id, m.display_order, m.id LIMIT 1)`;
-  const { results } = await db.prepare(`
-    SELECT e.headword AS word, ${posOf} AS part_of_speech FROM entries e
-    WHERE e.language_id = ?1 AND e.status = 'approved' AND e.headword >= ?2 COLLATE NOCASE AND e.headword < ?3 COLLATE NOCASE
-    GROUP BY e.headword COLLATE NOCASE
-    ORDER BY e.headword COLLATE NOCASE ASC, e.headword ASC
-    LIMIT ?4 OFFSET ?5`).bind(langId, lower, upper, PER_PAGE, (page - 1) * PER_PAGE).all();
-  return { letter, lang, page, perPage: PER_PAGE, total, totalPages: Math.ceil(total / PER_PAGE), words: results };
+  const offset = (page - 1) * PER_PAGE;
+  let words = [];
+  if (total > offset) {
+    words = lang === 'en'
+      ? (await db.prepare(`SELECT word, definition FROM dict_words WHERE word >= ?1 AND word < ?2 GROUP BY word ORDER BY word LIMIT ?3 OFFSET ?4`)
+        .bind(letter, upper, PER_PAGE, offset).all()).results.map((r) => ({ word: r.word, part_of_speech: (parseDefinition(r.definition)[0] || {}).pos || null }))
+      : (await db.prepare(`SELECT term FROM dict_terms WHERE term >= ?1 AND term < ?2 ORDER BY term LIMIT ?3 OFFSET ?4`)
+        .bind(letter, upper, PER_PAGE, offset).all()).results.map((r) => ({ word: r.term, part_of_speech: null }));
+  }
+  return { letter, lang, page, perPage: PER_PAGE, total, totalPages: Math.ceil(total / PER_PAGE), words };
 }
 
-/** Every approved headword of a language, for the sitemap and the A–Z pages (one row per word, case-insensitive). */
-export async function sitemapWords(db, { lang, offset = 0, limit = 45000 }) {
-  const langId = LANG_ID[lang];
-  const total = (await db.prepare(`
-    SELECT COUNT(*) AS n FROM (SELECT 1 FROM entries WHERE language_id = ?1 AND status = 'approved' GROUP BY headword COLLATE NOCASE)`)
-    .bind(langId).first()).n;
-  const { results } = await db.prepare(`
-    SELECT headword AS word, MAX(COALESCE(updated_at, created_at)) AS lastmod FROM entries
-    WHERE language_id = ?1 AND status = 'approved'
-    GROUP BY headword COLLATE NOCASE
-    ORDER BY headword COLLATE NOCASE ASC, headword ASC
-    LIMIT ?2 OFFSET ?3`).bind(langId, limit, offset).all();
-  return { lang, offset, limit, total, words: results };
+/** Where each page of the A–Z lists starts and ends ("airplane – apple"), for the index of those pages. */
+export async function guides(db, { lang }) {
+  const { results } = await db.prepare(`SELECT n, first_key, last_key FROM dict_guides WHERE lang = ?1 ORDER BY n`).bind(lang).all();
+  const m = await meta(db, [lang === 'en' ? 'total_words' : 'myanmar_terms']);
+  return { lang, pageSize: LIST_PAGE_SIZE, total: Number(Object.values(m)[0] || 0), pages: results.map((r) => ({ n: r.n, first: r.first_key, last: r.last_key })) };
+}
+
+/**
+ * `span` pages (200 entries each) of the A–Z lists, starting at `page`: one index seek, however far into the alphabet it is.
+ * The pages of the sitemap use span 25 (5,000 words).
+ */
+export async function list(db, { lang, page = 1, span = 1 }) {
+  const { results: bounds } = await db.prepare(`SELECT n, first_key, first_docid FROM dict_guides WHERE lang = ?1 AND n IN (?2, ?3) ORDER BY n`).bind(lang, page, page + span).all();
+  const start = bounds.find((b) => b.n === page);
+  const end = bounds.find((b) => b.n === page + span);
+  const total = Number(Object.values(await meta(db, [lang === 'en' ? 'total_words' : 'myanmar_terms']))[0] || 0);
+  if (!start) return { lang, page, span, total, words: [] };
+  let words;
+  if (lang === 'en') {
+    const sql = `SELECT word FROM dict_words WHERE (word, docid) >= (?1, ?2)${end ? ' AND (word, docid) < (?3, ?4)' : ''} GROUP BY word ORDER BY word`;
+    words = (await db.prepare(sql).bind(...(end ? [start.first_key, start.first_docid, end.first_key, end.first_docid] : [start.first_key, start.first_docid])).all()).results.map((r) => r.word);
+  } else {
+    const sql = `SELECT term FROM dict_terms WHERE term >= ?1${end ? ' AND term < ?2' : ''} ORDER BY term`;
+    words = (await db.prepare(sql).bind(...(end ? [start.first_key, end.first_key] : [start.first_key])).all()).results.map((r) => r.term);
+  }
+  return { lang, page, span, total, words };
 }
 
 // ── statistics and the word of the day ──────────────────────────────────────────────────────────────────────────
 
 export async function stats(db) {
-  const one = async (sql) => (await db.prepare(sql).first()).n;
-  const { results: parts } = await db.prepare(`
-    SELECT m.part_of_speech AS part_of_speech, COUNT(*) AS count FROM meanings m JOIN entries e ON e.id = m.entry_id
-    WHERE e.status = 'approved' AND e.language_id = 1 GROUP BY m.part_of_speech ORDER BY count DESC, m.part_of_speech`).all();
+  const { results } = await db.prepare(`SELECT key, value FROM dict_meta`).all();
+  const m = Object.fromEntries(results.map((r) => [r.key, r.value]));
+  const n = (k) => Number(m[k] || 0);
+  const parts = Object.entries(m).filter(([k]) => k.startsWith('pos:')).map(([k, v]) => ({ part_of_speech: k.slice(4), count: Number(v) })).sort((a, b) => b.count - a.count);
   return {
-    total_entries: await one(`SELECT COUNT(*) AS n FROM entries WHERE language_id = 1 AND status = 'approved'`),
-    unique_english: await one(`SELECT COUNT(*) AS n FROM (SELECT 1 FROM entries WHERE language_id = 1 AND status = 'approved' GROUP BY headword COLLATE NOCASE)`),
-    unique_myanmar: await one(`SELECT COUNT(*) AS n FROM (SELECT 1 FROM entries WHERE language_id = 2 AND status = 'approved' GROUP BY headword)`),
-    with_definition: await one(`SELECT COUNT(DISTINCT e.id) AS n FROM meanings m JOIN entries e ON e.id = m.entry_id WHERE e.status = 'approved' AND e.language_id = 1 AND m.definition != ''`),
-    with_example: await one(`SELECT COUNT(DISTINCT e.id) AS n FROM examples x JOIN meanings m ON m.id = x.meaning_id JOIN entries e ON e.id = m.entry_id WHERE e.status = 'approved' AND e.language_id = 1`),
+    total_entries: n('total_words'),
+    unique_english: n('distinct_words'),
+    unique_myanmar: n('myanmar_terms'),
+    with_phonetic: n('with_phonetic'),
+    phrases_and_idioms: n('phrases_and_idioms'),
+    phrasebook_sentences: n('phrasebook_sentences'),
     pos_count: parts.length,
     parts_of_speech: parts,
-    last_updated: new Date().toISOString(),
+    data_generated: m.generated_at || null,
   };
 }
 
-/** Today's word: the same for every visitor on a given UTC day. Only entries with a definition and a Myanmar word qualify. */
+/** Today's word: the same for every visitor on a given UTC day, picked from a fixed list of 365 (two reads). */
 export async function wordOfTheDay(db, date = new Date()) {
-  const where = `FROM entries e JOIN meanings m ON m.id = (SELECT id FROM meanings WHERE entry_id = e.id ORDER BY display_order, id LIMIT 1)
-    WHERE e.language_id = 1 AND e.status = 'approved' AND m.definition != ''
-      AND EXISTS (SELECT 1 FROM entries y WHERE y.concept_id = e.concept_id AND y.language_id = 2 AND y.status = 'approved')`;
-  const count = (await db.prepare(`SELECT COUNT(*) AS n ${where}`).first()).n;
+  const count = Number((await meta(db, ['wotd_count'])).wotd_count || 0);
   const index = pickDailyIndex(dayNumber(date), count);
   if (index < 0) return null;
-  const row = await db.prepare(`
-    SELECT e.concept_id AS id, e.headword AS english_word, ${MY_WORDS_OF_CONCEPT} AS myanmar_words,
-           m.part_of_speech AS part_of_speech, m.definition AS definition, ${PRIMARY_EXAMPLE}
-    ${where} ORDER BY e.id LIMIT 1 OFFSET ?1`).bind(index).first();
+  const pick = await db.prepare(`SELECT word, docid FROM dict_wotd WHERE n = ?1`).bind(index).first();
+  if (!pick) return null;
+  const row = await db.prepare(`SELECT word, docid, definition, phonetic FROM dict_words WHERE word = ?1 AND docid = ?2`).bind(pick.word, pick.docid).first();
   return row ? { ...card(row), date: date.toISOString().slice(0, 10) } : null;
+}
+
+// ── the phrasebook ──────────────────────────────────────────────────────────────────────────────────────────────
+
+export async function phraseCategories(db) {
+  const { results } = await db.prepare(`
+    SELECT c.id, c.english, c.myanmar, (SELECT COUNT(*) FROM phrases p WHERE p.category_id = c.id) AS count
+    FROM phrase_categories c ORDER BY c.id`).all();
+  return results;
+}
+
+export async function phrases(db, { category }) {
+  const cat = await db.prepare(`SELECT id, english, myanmar FROM phrase_categories WHERE id = ?1`).bind(category).first();
+  if (!cat) return null;
+  const { results } = await db.prepare(`SELECT id, english, myanmar FROM phrases WHERE category_id = ?1 ORDER BY id`).bind(category).all();
+  return { category: cat, phrases: results };
 }
 
 // ── what visitors send in ───────────────────────────────────────────────────────────────────────────────────────

@@ -2,3 +2,10 @@ node_modules/
 .wrangler/
 .dev.vars
 *.log
+
+# Source databases (large, and not ours to republish): never commit them.
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+worker/data/build/

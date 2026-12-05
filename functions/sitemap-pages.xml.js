@@ -6,6 +6,7 @@
 const STATIC_PATHS = [
   { path: '/', priority: '1.0', changefreq: 'daily' },
   { path: '/about', priority: '0.6', changefreq: 'weekly' },
+  { path: '/phrasebook', priority: '0.6', changefreq: 'weekly' },
   { path: '/browse/en', priority: '0.6', changefreq: 'weekly' },
   { path: '/browse/my', priority: '0.6', changefreq: 'weekly' },
   { path: '/feedback', priority: '0.4', changefreq: 'monthly' },

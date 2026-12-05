@@ -1,6 +1,5 @@
 // Pure helpers of the dictionary API: no database, no network, so they are cheap to test (test/lib.test.mjs).
 
-export const LANG_ID = Object.freeze({ en: 1, my: 2 });
 export const LANGS = Object.freeze(['en', 'my']);
 
 /** 'en' | 'my', or null for anything else (the website and the app only ever send these two). */
@@ -27,15 +26,6 @@ export function escapeLike(text) {
 /** The exclusive upper bound of "every string that starts with `prefix`" for a range scan: prefix + the highest code point. */
 export function prefixUpperBound(prefix) {
   return `${prefix}\u{10FFFF}`;
-}
-
-/**
- * The FTS5 query for an English search: every word must start with what was typed, in any order. Each term is quoted, so a word
- * such as "not" or "and" can never be read as an FTS operator, and quotes typed by the visitor cannot break the syntax.
- */
-export function ftsPrefixQuery(query) {
-  const terms = String(query).replace(/["*^(){}[\]:!+\-~]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 6);
-  return terms.map((t) => `headword:"${t}"*`).join(' ');
 }
 
 /** Edit distance between two strings, counted in code points (so a Burmese letter with its marks is not several edits). */
@@ -67,13 +57,6 @@ export function nearestWords(query, candidates, limit = 3) {
     .sort((a, b) => a.distance - b.distance || a.word.localeCompare(b.word))
     .slice(0, limit)
     .map((r) => r.word);
-}
-
-const POS_ORDER = ['noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition', 'conjunction', 'interjection', 'phrase', 'number'];
-/** Sort key of a part of speech: the common ones first in a fixed order, unknown ones last. */
-export function posRank(pos) {
-  const i = POS_ORDER.indexOf(String(pos || '').toLowerCase());
-  return i === -1 ? POS_ORDER.length : i;
 }
 
 /** Whole days since 1970-01-01 (UTC): the same number for everyone on the same calendar day. */

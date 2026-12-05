@@ -34,6 +34,10 @@ const Config = Object.freeze({
   RECENT_KEY:         'myan_dict_recent',
   COOKIE_ACCEPTED:    'myan_dict_cookie_ok',
   ONLINE_CHECK_INTERVAL: 10_000,
+  // A lookup waits this long before it gives up. Generous on purpose: many visitors are on slow mobile connections, where
+  // opening the first connection to the API alone can take several seconds. Autocomplete is a nicety, so it gives up sooner.
+  REQUEST_TIMEOUT_MS: 20_000,
+  SUGGEST_TIMEOUT_MS: 8_000,
   SITE_NAME:          'MyanDict English–Myanmar Dictionary',
   HOME_TITLE:         'English ⇄ Myanmar Dictionary',
 });
@@ -74,7 +78,7 @@ const Cache = (() => {
   }
 
   function buildKey(query, lang) {
-    return `${lang}:${query.toLowerCase().trim()}`;
+    return `v2:${lang}:${query.toLowerCase().trim()}`;
   }
 
   async function put(query, lang, data) {
@@ -196,7 +200,7 @@ const API = (() => {
     query = cleanInput(query);
     if (!query) return [];
     try {
-      const res = await fetch(`${Config.API_BASE}/api/suggest?q=${encodeURIComponent(query)}&lang=${lang}`, { signal: AbortSignal.timeout(3000) });
+      const res = await fetch(`${Config.API_BASE}/api/suggest?q=${encodeURIComponent(query)}&lang=${lang}`, { signal: AbortSignal.timeout(Config.SUGGEST_TIMEOUT_MS) });
       if (!res.ok) return [];
       return (await res.json()).suggestions || [];
     } catch { return []; }
@@ -207,7 +211,7 @@ const API = (() => {
     query = cleanInput(query);
     if (!query) return [];
     try {
-      const res = await fetch(`${Config.API_BASE}/api/nearest?q=${encodeURIComponent(query)}&lang=${lang}&limit=${limit}`, { signal: AbortSignal.timeout(5000) });
+      const res = await fetch(`${Config.API_BASE}/api/nearest?q=${encodeURIComponent(query)}&lang=${lang}&limit=${limit}`, { signal: AbortSignal.timeout(Config.REQUEST_TIMEOUT_MS) });
       if (!res.ok) return [];
       return (await res.json()).nearest || [];
     } catch { return []; }
@@ -218,7 +222,7 @@ const API = (() => {
     query = cleanInput(query);
     if (!query) return null;
     try {
-      const res = await fetch(`${Config.API_BASE}/api/word?q=${encodeURIComponent(query)}&lang=${lang}`, { signal: AbortSignal.timeout(5000) });
+      const res = await fetch(`${Config.API_BASE}/api/word?q=${encodeURIComponent(query)}&lang=${lang}`, { signal: AbortSignal.timeout(Config.REQUEST_TIMEOUT_MS) });
       if (!res.ok) return null;
       return await res.json();
     } catch { return null; }
@@ -227,7 +231,7 @@ const API = (() => {
   /** Words starting with a letter */
   async function browse(letter, lang, page = 1) {
     try {
-      const res = await fetch(`${Config.API_BASE}/api/browse?letter=${encodeURIComponent(letter)}&lang=${lang}&page=${page}`, { signal: AbortSignal.timeout(5000) });
+      const res = await fetch(`${Config.API_BASE}/api/browse?letter=${encodeURIComponent(letter)}&lang=${lang}&page=${page}`, { signal: AbortSignal.timeout(Config.REQUEST_TIMEOUT_MS) });
       if (!res.ok) return null;
       return await res.json();
     } catch { return null; }
@@ -245,17 +249,17 @@ const API = (() => {
   }
 
   async function publicConfig() {
-    const res = await fetch(`${Config.API_BASE}/api/public-config`, { headers: { 'Accept': 'application/json' }, signal: AbortSignal.timeout(5000) });
+    const res = await fetch(`${Config.API_BASE}/api/public-config`, { headers: { 'Accept': 'application/json' }, signal: AbortSignal.timeout(Config.REQUEST_TIMEOUT_MS) });
     return res.ok ? res.json() : {};
   }
 
   /** The word of the day (the same for everyone on the same UTC day). null when unavailable. */
   async function wordOfTheDay() {
     try {
-      const res = await fetch(`${Config.API_BASE}/api/word-of-the-day`, { headers: { 'Accept': 'application/json' }, signal: AbortSignal.timeout(5000) });
+      const res = await fetch(`${Config.API_BASE}/api/word-of-the-day`, { headers: { 'Accept': 'application/json' }, signal: AbortSignal.timeout(Config.REQUEST_TIMEOUT_MS) });
       if (!res.ok) return null;
       const data = await res.json();
-      return data && data.english_word ? data : null;
+      return data && data.word ? data : null;
     } catch { return null; }
   }
 
@@ -339,37 +343,24 @@ const UI = (() => {
   const _dstLang = (lang) => (lang === 'en' ? 'my' : 'en');
   const _dstName = (lang) => (lang === 'en' ? 'Myanmar' : 'English');
 
-  /** The words that translate one result row: the Myanmar words (English → Myanmar) or the English word. */
-  function _translationsOf(entry, lang) {
-    const list = lang === 'en' ? (entry.myanmar_words && entry.myanmar_words.length ? entry.myanmar_words : [entry.myanmar_word]) : [entry.english_word];
-    return list.filter(Boolean);
+  /** The small tags of one meaning: its form ("plural"), its transitivity and the dictionary's own labels ("informal"). */
+  function _segmentTags(seg) {
+    const tags = [];
+    if (seg.form) tags.push(seg.form);
+    if (seg.transitivity) tags.push(seg.transitivity);
+    (seg.labels || []).forEach((l) => tags.push(l));
+    return tags.map((t) => `<span class="dict-label-tag">${_escapeHtml(t)}</span>`).join(' ');
   }
 
-  // The Myanmar words recorded for ONE sense of a word ("meanings[].translations"). A word with several senses can have a
-  // different Myanmar word for each, so this is shown under every definition. A single sense needs no repeat of the headline.
-  function _renderSenseTranslations(list) {
-    if (!Array.isArray(list) || list.length === 0) return '';
-    return `<div class="dict-meaning-target"><span class="dict-meaning-target-label">Myanmar</span>${list.map((w) => `<span class="dict-meaning-target-word" lang="my">${_escapeHtml(w)}</span>`).join('')}</div>`;
+  /** The pronunciation row of a word: `/ˈwɔːtə/`. */
+  function _ipaRow(entry) {
+    return entry && entry.phonetic
+      ? `<div class="dict-pron-row"><span lang="en" title="Pronunciation of ${_escapeHtml(entry.word)}">/${_escapeHtml(entry.phonetic)}/</span></div>`
+      : '';
   }
 
-  function _renderExamples(examples, max) {
-    if (!Array.isArray(examples) || !examples.length) return '';
-    return examples.slice(0, max).map((x) =>
-      `<div class="dict-example" lang="en">“${_escapeHtml(x.text)}”</div>` +
-      (x.translation ? `<div class="dict-example-translation" lang="my">${_escapeHtml(x.translation)}</div>` : '')
-    ).join('');
-  }
-
-  function _renderRelations(m) {
-    let html = '';
-    if (m.synonyms && m.synonyms.length) {
-      html += `<div class="dict-syn-row"><span class="dict-syn-label">Similar:</span>${m.synonyms.map((s) => `<button class="dict-syn-chip" data-word="${_escapeHtml(s)}" data-lang="en">${_escapeHtml(s)}</button>`).join('')}</div>`;
-    }
-    if (m.antonyms && m.antonyms.length) {
-      html += `<div class="dict-syn-row dict-ant-row"><span class="dict-syn-label">Opposite:</span>${m.antonyms.map((s) => `<button class="dict-ant-chip" data-word="${_escapeHtml(s)}" data-lang="en">${_escapeHtml(s)}</button>`).join('')}</div>`;
-    }
-    return html;
-  }
+  /** A Myanmar text without its closing "။", for comparing a meaning with its headline. */
+  const _bare = (text) => String(text || '').replace(/[\u104A\u104B\s]+$/, '').trim();
 
   // ── Listen (text to speech) ──
   // The browser's own speech engine reads the English headword aloud. Myanmar has no voice here yet, so its button is shown
@@ -516,16 +507,12 @@ const UI = (() => {
       if (t && !seen.has(t.toLowerCase())) { seen.add(t.toLowerCase()); translations.push(t); }
     };
     results.forEach((r) => {
-      if (lang === 'en') {
-        (r.myanmar_words || [r.myanmar_word]).forEach(add);
-        (r.meanings || []).forEach((m) => (m.translations || []).forEach(add));
-      } else {
-        add(r.english_word);
-      }
+      if (lang === 'en') (r.segments || []).forEach((s) => add(s.headline));
+      else (r.words || []).forEach(add);
     });
     const head = translations.length
       ? `${word} in ${lang === 'en' ? 'Myanmar' : 'English'}: ${translations.slice(0, 2).join(', ')}`
-      : `${word} — meaning & definition`;
+      : `${word} \u2014 meaning & definition`;
     return `${head} | ${Config.SITE_NAME}`;
   }
 
@@ -727,13 +714,14 @@ const UI = (() => {
 
   /**
    * The word of the day card, oriented like the current direction: English → Myanmar shows the English word with its Myanmar
-   * word below it, Myanmar → English shows the Myanmar word first with the English word below.
+   * meaning below it, Myanmar → English shows the Myanmar meaning first with the English word below. Either way the button
+   * opens the English word.
    */
   function _wotdHtml(w, lang) {
-    const myFirst = lang === 'my' && Boolean(w.myanmar_word);
-    const word = myFirst ? w.myanmar_word : w.english_word;
-    const other = myFirst ? w.english_word : (w.myanmar_words && w.myanmar_words.length ? w.myanmar_words.join(' · ') : w.myanmar_word);
-    const initial = (word.match(/\p{L}/u) || [word[0] || ''])[0].toUpperCase();
+    const myFirst = lang === 'my' && Boolean(w.headline);
+    const word = myFirst ? w.headline : w.word;
+    const other = myFirst ? w.word : w.headline;
+    const initial = (w.word.match(/\p{L}/u) || [w.word[0] || ''])[0].toUpperCase();
     return `
       <article class="wotd" data-initial="${_escapeHtml(initial)}" aria-label="Word of the day">
         <span class="wotd-tag">
@@ -741,10 +729,9 @@ const UI = (() => {
           Word of the day
         </span>
         <h2 class="wotd-word" lang="${myFirst ? 'my' : 'en'}">${_escapeHtml(word)}</h2>
-        ${w.part_of_speech ? `<p class="wotd-pos">${_escapeHtml(w.part_of_speech)}</p>` : ''}
+        ${w.parts_of_speech && w.parts_of_speech.length ? `<p class="wotd-pos">${_escapeHtml(w.parts_of_speech.join(', '))}${w.phonetic ? ` \u00b7 /${_escapeHtml(w.phonetic)}/` : ''}</p>` : ''}
         ${other ? `<p class="wotd-translation" lang="${myFirst ? 'en' : 'my'}">${_escapeHtml(other)}</p>` : ''}
-        ${w.definition ? `<p class="wotd-def">${_escapeHtml(w.definition)}</p>` : ''}
-        <button type="button" class="wotd-open" data-word="${_escapeHtml(word)}" data-lang="${myFirst ? 'my' : 'en'}">
+        <button type="button" class="wotd-open" data-word="${_escapeHtml(w.word)}" data-lang="en">
           View word
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </button>
@@ -767,71 +754,40 @@ const UI = (() => {
     });
   }
 
+  const _SHARE_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+
   /**
-   * Search results: one card per headword, with the translations (and the definition) of each part of speech.
-   * Several rows with the same headword (work: noun, verb) become one card.
+   * Search results, one card each. English → Myanmar: the headword, its parts of speech and pronunciation, and its first
+   * Myanmar meaning. Myanmar → English: the Myanmar term and the English words it is a meaning of.
    */
   function _renderResults(results, lang, fromCache) {
     if (!results.length) return;
-
-    const groups = new Map();
-    results.forEach((entry) => {
-      const sourceWord = lang === 'en' ? entry.english_word : entry.myanmar_word;
-      const key = sourceWord.toLowerCase();
-      if (!groups.has(key)) groups.set(key, { word: sourceWord, entries: [] });
-      groups.get(key).entries.push(entry);
-    });
-
-    $resultsCount.textContent = groups.size === 1 ? '1 result' : `${groups.size} results`;
+    $resultsCount.textContent = results.length === 1 ? '1 result' : `${results.length} results`;
     $resultsCount.classList.remove('hidden');
 
     let html = '';
-    let cardIndex = 0;
-    for (const [, group] of groups) {
-      const shareUrl = _shareURL(group.word, lang);
-
-      // Sub-group by part of speech for a cleaner layout
-      const posSections = new Map();
-      group.entries.forEach((entry) => {
-        const pos = entry.part_of_speech || '';
-        if (!posSections.has(pos)) posSections.set(pos, []);
-        posSections.get(pos).push(entry);
-      });
-
-      html += `<article class="dict-entry dict-entry-clickable" style="animation-delay:${cardIndex * 40}ms">`;
+    results.forEach((r, i) => {
+      const source = lang === 'en' ? r.word : r.term;
+      html += `<article class="dict-entry dict-entry-clickable" style="animation-delay:${Math.min(i, 12) * 40}ms">`;
       html += `<div class="dict-entry-header"><div class="dict-header-left">`;
-      html += `<button class="dict-word dict-word-link" data-word="${_escapeHtml(group.word)}" lang="${_srcLang(lang)}">${_escapeHtml(group.word)}</button>`;
-      const posLabels = [...posSections.keys()].filter(Boolean);
-      if (posLabels.length) {
-        html += `<div class="dict-pos-badges">${posLabels.map((pos) => `<span class="dict-pos-badge">${_escapeHtml(pos)}</span>`).join('')}</div>`;
+      html += `<button class="dict-word dict-word-link" data-word="${_escapeHtml(source)}" lang="${_srcLang(lang)}">${_escapeHtml(source)}</button>`;
+      if (lang === 'en' && r.parts_of_speech && r.parts_of_speech.length) {
+        html += `<div class="dict-pos-badges">${r.parts_of_speech.map((p) => `<span class="dict-pos-badge">${_escapeHtml(p)}</span>`).join('')}</div>`;
       }
-      html += `</div>`;
-      html += `<button class="share-btn" data-url="${_escapeHtml(shareUrl)}" title="Copy link to this word" aria-label="Share">`;
-      html += `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
-      html += `</button></div>`;
-
-      let sectionIdx = 0;
-      for (const [, entries] of posSections) {
-        html += `<div class="dict-sense${sectionIdx > 0 ? ' dict-sense-divider' : ''}">`;
-        const translations = [...new Set(entries.flatMap((e) => _translationsOf(e, lang)))];
-        html += `<div class="dict-sense-translations">`;
-        html += `<span class="dict-sense-label">${_dstName(lang)}</span>`;
-        html += `<span class="dict-sense-value" lang="${_dstLang(lang)}">${translations.map(_escapeHtml).join(', ')}</span>`;
+      html += `</div><button class="share-btn" data-url="${_escapeHtml(_shareURL(source, lang))}" title="Copy link to this word" aria-label="Share">${_SHARE_ICON}</button></div>`;
+      if (lang === 'en') {
+        if (r.phonetic) html += `<div class="dict-pron-row"><span lang="en">/${_escapeHtml(r.phonetic)}/</span></div>`;
+        html += `<div class="dict-sense"><div class="dict-sense-translations"><span class="dict-sense-label">Myanmar</span>`;
+        html += `<span class="dict-sense-value" lang="my">${_escapeHtml(r.headline)}</span></div>`;
+        if (r.summary && _bare(r.summary) !== _bare(r.headline)) html += `<p class="dict-sense-def" lang="my">${_escapeHtml(r.summary)}</p>`;
         html += `</div>`;
-
-        const def = entries.find((e) => e.definition);
-        if (def) html += `<p class="dict-sense-def" lang="en">${_escapeHtml(def.definition)}</p>`;
-        const ex = entries.find((e) => e.example_sentence);
-        if (ex) {
-          html += `<div class="dict-sense-example" lang="en">“${_escapeHtml(ex.example_sentence)}”</div>`;
-        }
-        html += `</div>`;
-        sectionIdx++;
+      } else {
+        const shown = r.words.slice(0, 6);
+        html += `<div class="dict-sense"><div class="dict-sense-translations"><span class="dict-sense-label">English</span>`;
+        html += `<span class="dict-sense-value" lang="en">${shown.map(_escapeHtml).join(', ')}${r.words.length > shown.length ? ` \u2026 +${r.words.length - shown.length}` : ''}</span></div></div>`;
       }
       html += `</article>`;
-      cardIndex++;
-    }
-
+    });
     $resultsContainer.innerHTML = html;
 
     $resultsContainer.querySelectorAll('.share-btn').forEach((btn) => {
@@ -848,14 +804,29 @@ const UI = (() => {
     });
 
     if (fromCache) {
-      _setStatus('Showing cached results — you appear to be offline.', 'cache-notice');
+      _setStatus('Showing cached results \u2014 you appear to be offline.', 'cache-notice');
     } else {
       _clearStatus();
       $resultsCount.classList.remove('hidden');
     }
   }
 
-  /** The full word page: headword, IPA, Listen, then one panel per part of speech, related words, "Suggest improvement". */
+  /** One meaning (one part of speech) of an English word: its heading, its Myanmar headline, and the whole Myanmar text. */
+  function _segmentPanel(seg, heading) {
+    let html = `<div class="dict-pos-section">`;
+    html += `<h2 class="dict-pos-heading">${_escapeHtml(heading || seg.pos || 'meaning')}</h2>`;
+    const tags = _segmentTags(seg);
+    if (tags) html += `<div class="dict-syn-row">${tags}</div>`;
+    html += `<div class="dict-translation-block"><div class="dict-translation-label">Myanmar</div>`;
+    html += `<div class="dict-translation" lang="my">${_escapeHtml(seg.headline)}</div></div>`;
+    if (_bare(seg.text) !== _bare(seg.headline)) html += `<div class="dict-definition" lang="my">${_escapeHtml(seg.text)}</div>`;
+    return html + `</div>`;
+  }
+
+  /**
+   * The full word page. An English word: pronunciation, Listen, one panel per part of speech with its Myanmar meaning, and the
+   * phrases that begin with it. A Myanmar term: the English words it is a meaning of, each with its own meaning.
+   */
   function _renderWordDetail(data, lang) {
     if (!data || !data.results || !data.results.length) {
       _renderEmpty((data && data.query) || '');
@@ -865,83 +836,57 @@ const UI = (() => {
     if (_canSpeak) window.speechSynthesis.cancel();   // a word that was being read must not talk over the next page
 
     const results = data.results;
-    const sourceWord = lang === 'en' ? results[0].english_word : results[0].myanmar_word;
-    const targetLabel = _dstName(lang);
+    const sourceWord = lang === 'en' ? results[0].word : results[0].term;
 
-    $resultsCount.textContent = `Definition of “${sourceWord}”`;
+    $resultsCount.textContent = `Definition of \u201c${sourceWord}\u201d`;
     $resultsCount.classList.remove('hidden');
     document.title = _wordPageTitle(results, lang, sourceWord);
 
-    const shareUrl = _shareURL(sourceWord, lang);
     let html = `<div class="dict-entry dict-entry-detail">`;
-    html += `<button class="detail-back-btn" id="detail-back">← Back to results</button>`;
+    html += `<button class="detail-back-btn" id="detail-back">\u2190 Back to results</button>`;
+    html += `<div class="dict-entry-header"><h1 class="dict-word dict-word-lg" lang="${_srcLang(lang)}">${_escapeHtml(sourceWord)}</h1>`;
+    html += `<button class="share-btn" data-url="${_escapeHtml(_shareURL(sourceWord, lang))}" title="Copy link" aria-label="Share">${_SHARE_ICON}</button></div>`;
 
-    html += `<div class="dict-entry-header">`;
-    html += `<h1 class="dict-word dict-word-lg" lang="${_srcLang(lang)}">${_escapeHtml(sourceWord)}</h1>`;
-    html += `<button class="share-btn" data-url="${_escapeHtml(shareUrl)}" title="Copy link" aria-label="Share">`;
-    html += `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
-    html += `</button></div>`;
-
-    // Pronunciation: the IPA of the English headword. A Myanmar word can translate several English words, so there it is
-    // shown inside each panel (below) instead.
-    const ipaRow = (entry) => (entry.pronunciation && entry.pronunciation.ipa
-      ? `<div class="dict-pron-row"><span lang="en" title="Pronunciation of ${_escapeHtml(entry.english_word)}">/${_escapeHtml(entry.pronunciation.ipa)}/</span></div>`
-      : '');
-    if (lang === 'en') html += ipaRow(results.find((r) => r.pronunciation && r.pronunciation.ipa) || {});
-
-    html += _listenButtonsHtml(lang, sourceWord);
-
-    // One panel per entry (one entry = one word + one part of speech), already in a fixed part-of-speech order
-    results.forEach((entry) => {
-      const senses = entry.meanings && entry.meanings.length
-        ? entry.meanings
-        : [{ part_of_speech: entry.part_of_speech, definition: entry.definition, translations: [], examples: [], synonyms: [], antonyms: [] }];
-      const pos = entry.part_of_speech || senses[0].part_of_speech || 'other';
-      const headline = _translationsOf(entry, lang);
-
-      html += `<div class="dict-pos-section">`;
-      html += `<h2 class="dict-pos-heading">${_escapeHtml(pos)}</h2>`;
-      html += `<div class="dict-translation-block">`;
-      html += `<div class="dict-translation-label">${targetLabel}</div>`;
-      html += `<div class="dict-translation" lang="${_dstLang(lang)}">${headline.map(_escapeHtml).join(' · ')}</div>`;
-      html += `</div>`;
-      if (lang === 'my') html += ipaRow(entry);
-
-      if (senses.length === 1) {
-        const m = senses[0];
-        if (m.definition) html += `<div class="dict-definition" lang="en">${_escapeHtml(m.definition)}</div>`;
-        if (m.usage_note) html += `<p class="dict-usage-note">${_escapeHtml(m.usage_note)}</p>`;
-        html += _renderExamples(m.examples, 2);
-        html += _renderRelations(m);
-      } else {
-        html += `<ol class="dict-meaning-list">`;
-        senses.forEach((m) => {
-          html += `<li class="dict-meaning-item">`;
-          html += `<span class="dict-meaning-def" lang="en">${_escapeHtml(m.definition)}</span>`;
-          if (lang === 'en') html += _renderSenseTranslations(m.translations);
-          if (m.usage_note) html += `<p class="dict-usage-note">${_escapeHtml(m.usage_note)}</p>`;
-          html += _renderExamples(m.examples, 1);
-          html += _renderRelations(m);
-          html += `</li>`;
+    if (lang === 'en') {
+      html += _ipaRow(results.find((r) => r.phonetic));
+      html += _listenButtonsHtml(lang, sourceWord);
+      // Entries that differ only in capital letters ("AIDS" and "aids") are told apart by their spelling in the heading.
+      results.forEach((entry) => {
+        entry.segments.forEach((seg) => {
+          const name = seg.pos || 'meaning';
+          html += _segmentPanel(seg, results.length > 1 ? `${name} \u00b7 ${entry.word}` : name);
         });
-        html += `</ol>`;
+      });
+    } else {
+      html += _listenButtonsHtml(lang, sourceWord);
+      const term = results[0];
+      term.entries.forEach((entry) => {
+        html += `<div class="dict-pos-section">`;
+        html += `<h2 class="dict-pos-heading">${_escapeHtml((entry.segments[0] && entry.segments[0].pos) || 'meaning')}</h2>`;
+        html += `<div class="dict-translation-block"><div class="dict-translation-label">English</div>`;
+        html += `<div class="dict-translation" lang="en"><a class="dict-english-link" href="/word/en/${encodeURIComponent(entry.word)}" data-word="${_escapeHtml(entry.word)}">${_escapeHtml(entry.word)}</a></div></div>`;
+        html += _ipaRow(entry);
+        entry.segments.forEach((seg) => {
+          html += `<div class="dict-definition" lang="my"><span class="dict-label-tag">${_escapeHtml(seg.pos || 'meaning')}</span> ${_escapeHtml(seg.text)}</div>`;
+        });
+        html += `</div>`;
+      });
+      if (term.words.length > term.entries.length) {
+        html += `<p class="dict-related-count">\u2026 and ${term.words.length - term.entries.length} more English words with this meaning.</p>`;
       }
-      html += `</div>`;
-    });
+    }
 
     if (data.related && data.related.length) {
       html += `<div class="dict-related">`;
-      html += `<h3 class="dict-related-title">Related words</h3>`;
-      html += `<p class="dict-related-count">— ${data.related.length} word${data.related.length !== 1 ? 's' : ''} that start like <em>${_escapeHtml(sourceWord)}</em></p>`;
+      html += `<h3 class="dict-related-title">${lang === 'en' ? 'Phrases' : 'Related terms'}</h3>`;
       html += `<div class="dict-related-list">`;
       data.related.forEach((w) => { html += `<button class="dict-related-word" data-word="${_escapeHtml(w)}" lang="${_srcLang(lang)}">${_escapeHtml(w)}</button>`; });
       html += `</div></div>`;
     }
 
     html += `<div class="dict-contribute">`;
-    html += `<button type="button" class="contribute-link contribute-link-primary" data-action="suggest-improvement">✏️ Suggest improvement</button>`;
-    html += `</div>`;
-    html += `</div>`;
+    html += `<button type="button" class="contribute-link contribute-link-primary" data-action="suggest-improvement">\u270F\uFE0F Suggest improvement</button>`;
+    html += `</div></div>`;
 
     $resultsContainer.innerHTML = html;
 
@@ -949,22 +894,22 @@ const UI = (() => {
     $resultsContainer.querySelectorAll('[data-action="listen-english"]').forEach((btn) => {
       if (_canSpeak) btn.addEventListener('click', () => _toggleSpeech(btn, btn.dataset.text));
     });
-    $resultsContainer.querySelectorAll('.dict-related-word').forEach((btn) => {
-      btn.addEventListener('click', () => _openWord(btn.dataset.word, _currentLang));
-    });
-    $resultsContainer.querySelectorAll('.dict-syn-chip, .dict-ant-chip').forEach((btn) => {
-      btn.addEventListener('click', () => _openWord(btn.dataset.word, btn.dataset.lang || _currentLang));
+    $resultsContainer.querySelectorAll('.dict-related-word').forEach((btn) => btn.addEventListener('click', () => _openWord(btn.dataset.word, _currentLang)));
+    $resultsContainer.querySelectorAll('.dict-english-link').forEach((link) => {
+      link.addEventListener('click', (e) => { e.preventDefault(); _openWord(link.dataset.word, 'en'); });
     });
 
     $resultsContainer.querySelectorAll('[data-action="suggest-improvement"]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const primary = results[0] || {};
+        const first = results[0] || {};
         _openSuggestModal({
           source_word: sourceWord,
           source_lang: lang,
-          english_word: primary.english_word || (lang === 'en' ? sourceWord : ''),
-          myanmar_word: primary.myanmar_word || (lang === 'my' ? sourceWord : ''),
-          translation: _translationsOf(primary, lang).join(', '),
+          english_word: lang === 'en' ? sourceWord : ((first.words && first.words[0]) || ''),
+          myanmar_word: lang === 'my' ? sourceWord : '',
+          translation: lang === 'en'
+            ? (first.segments || []).map((s) => s.headline).join(', ')
+            : ((first.words || []).slice(0, 3).join(', ')),
         });
       });
     });
