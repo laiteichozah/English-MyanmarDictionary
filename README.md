@@ -100,7 +100,7 @@ If the plan is upgraded later nothing needs to change except the load command.
 
 ## Moving to the real data
 
-The live site was first deployed with a 184-word sample. The new Worker and website read the new `dict_*` tables, so the move is:
+**Done on 7 December 2026:** the data is loaded, the new Worker and website are live, and the sample tables are removed (`0004`). The steps below are kept for a future re-import. The live site was first deployed with a 184-word sample. The new Worker and website read the new `dict_*` tables, so the move is:
 
 ```bash
 cd worker
@@ -189,8 +189,8 @@ than one Cloudflare account, set `CLOUDFLARE_ACCOUNT_ID=32f324d2be7cb653172aa757
 
    The root `wrangler.toml` then supplies the output directory and `API_BASE`, so nothing else is set in the dashboard. A project
    cannot be switched between *direct upload* and *Git*: the first version of this site was uploaded directly
-   (`wrangler pages deploy`), so that project is deleted and recreated from Git. **Order matters**: connect the repository only after the
-   data is loaded and the new Worker is deployed, because the first Git build publishes whatever is on `main` (see
+   (`wrangler pages deploy`), so that project is deleted and recreated from Git. **Order matters**: connect the repository only when `main` matches what the live Worker serves (true since the switch-over
+   of 7 December 2026), because the first Git build publishes whatever is on `main` (see
    [Moving to the real data](#moving-to-the-real-data)). After that, do not run `wrangler pages deploy` by hand: push instead.
    The API Worker is still deployed with `npm run deploy` in `worker/` (GitHub cannot host a Worker).
 6. **Point the browser at the API.** The same Worker address is in `dictionary/config.js`; keep it and `API_BASE` equal.
